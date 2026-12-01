@@ -117,10 +117,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-      <html lang="en" className={`${display.variable} ${serif.variable} ${body.variable} ${mono.variable}`}>
+      // suppressHydrationWarning: the script below may add data-dh-seen before React hydrates.
+      <html lang="en" className={`${display.variable} ${serif.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Google Ads: gtag() is defined immediately; gtag.js itself is loaded by <GoogleAds />. */}
         <script dangerouslySetInnerHTML={{ __html: GTAG_BOOTSTRAP }} />
+        {/* The home hero's opening plays once per session (components/DesertHero.tsx):
+            after that, mark the page before its first paint so it is skipped. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.getItem('dh-seen')&&document.documentElement.setAttribute('data-dh-seen','')}catch(e){}" }} />
         {/* Without JS, scroll reveals would stay hidden — show everything instead. */}
         <noscript><style>{'.rv{opacity:1!important;transform:none!important}'}</style></noscript>
       </head>

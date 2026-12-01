@@ -104,6 +104,13 @@ function scrollToSection(e: React.MouseEvent<HTMLAnchorElement>) {
   target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
 }
 
+/* Hovering "outshine." runs the sun's glint across it again (.hero-shine::after). */
+function replayGlint(e: React.MouseEvent<HTMLSpanElement>) {
+  const el = e.currentTarget
+  if (prefersReducedMotion() || el.getAnimations({ subtree: true }).some((a) => a.playState === 'running')) return
+  el.animate([{ backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0' }], { duration: 1000, easing: 'cubic-bezier(0.45,0,0.2,1)', pseudoElement: '::after' })
+}
+
 /* Magnetic wrapper — child drifts slightly toward the cursor. No-op under reduced motion.
    Writes the transform straight to the DOM so mouse moves never re-render React. */
 function Magnetic({ children, strength = 0.28 }: { children: React.ReactNode; strength?: number }) {
@@ -297,7 +304,7 @@ export default function HomePage() {
             <span className="hl-line">
                 {/* Italic and the accent are emphasis enough; the soft glow is the
                     hero's sun catching the word, not an underline that reads as a link. */}
-                brands that <span className="serif-em" style={{ color: 'var(--accent)', textShadow: '0 0 0.45em rgba(255,122,61,0.38)' }}>outshine.</span>
+                brands that <span className="serif-em hero-shine" data-text="outshine." onMouseEnter={replayGlint} style={{ color: 'var(--accent)', textShadow: '0 0 0.45em rgba(255,122,61,0.38)' }}>outshine.</span>
             </span>
           </p>
 

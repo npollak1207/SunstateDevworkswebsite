@@ -293,34 +293,84 @@ body::after {
 .dh-glow {
   position: absolute; left: var(--sun-x); top: 60%; height: 120%; aspect-ratio: 1.5; translate: -50% -50%;
   background: radial-gradient(closest-side, rgba(255,240,214,0.62) 0%, rgba(255,222,168,0.42) 9%, rgba(255,184,110,0.2) 24%, rgba(255,150,80,0.07) 44%, rgba(255,140,70,0) 70%);
-  animation: dhBreathe 7s ease-in-out infinite;
+  animation: dhSunrise 1.8s cubic-bezier(0.3,0,0.2,1) both, dhBreathe 7s ease-in-out 1.8s infinite;
 }
 @keyframes dhBreathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+/* The opening's sun: up from just under the horizon, swelling as it comes. */
+@keyframes dhSunrise { from { translate: -50% -14%; scale: 0.62; opacity: 0.5; } }
 
 /* The opening's last beat: the sun flares once behind the saguaro. */
 .dh-flare {
   position: absolute; left: var(--sun-x); top: 60%; height: 95%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255,246,226,0.95) 0%, rgba(255,214,150,0.55) 30%, rgba(255,170,100,0.18) 62%, rgba(255,150,80,0) 100%);
-  opacity: 0; animation: dhFlare 1.6s cubic-bezier(0.22,1,0.36,1) 1.85s both;
+  opacity: 0; animation: dhFlare 1.6s cubic-bezier(0.22,1,0.36,1) 2.4s both;
 }
 @keyframes dhFlare { 0% { opacity: 0; scale: 0.3; } 20% { opacity: 1; } 100% { opacity: 0; scale: 1.8; } }
 
-/* "Coding" the saguaro: the stripe fills from the ground up, the braces draw,
-   the chevrons type outward from the trunk. Paths use pathLength=1, so a dash
-   of 1 is the whole stroke. */
-.dh-code { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: dhDraw var(--t) cubic-bezier(0.65,0,0.35,1) var(--at) forwards; }
-.dh-code-stripe  { --t: 1s;    --at: 0.45s; }
-.dh-code-brace-l { --t: 0.45s; --at: 1.2s; }
-.dh-code-brace-r { --t: 0.45s; --at: 1.35s; }
-@keyframes dhDraw { to { stroke-dashoffset: 0; } }
+/* The opening, in order (every step is a `from` keyframe filled both ways, so
+   with its animation removed each element simply shows its finished state):
+   0-1.5s  night lifts off the sky and ranges while the sun comes up;
+   0.35s   the sunburst's beams fan open from the top, inner pair first;
+   0.25s   the saguaro's outline and the ridges' facets catch the light;
+   1.0s    the light runs along the ridge tops, outward from the saguaro;
+   1.35s   the saguaro is "coded": the stripe fills from the ground up, the
+           braces draw, the chevrons type outward from the trunk;
+   2.4s    the sun flares once and the embers start; DesertHero's lens then
+           sweeps the saguaro. */
+.dh-night {
+  position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(180deg, #0A090D 0%, #100D11 40%, #1A110E 60%, #120E0C 100%);
+  animation: dhGone 1.5s cubic-bezier(0.45,0,0.4,1) 0.05s both;
+}
+/* Night stars across the whole sky, above the ranges' line only. */
+.dh-night::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 8% 9%, #FFF1DE 0 1px, transparent 1.6px), radial-gradient(circle at 17% 30%, #FFF1DE 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 26% 14%, #FFF1DE 0 1.1px, transparent 1.7px), radial-gradient(circle at 34% 36%, #FFF1DE 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 41% 7%, #FFF1DE 0 0.9px, transparent 1.5px), radial-gradient(circle at 49% 24%, #FFF1DE 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 56% 11%, #FFF1DE 0 0.8px, transparent 1.4px), radial-gradient(circle at 63% 33%, #FFF1DE 0 1px, transparent 1.6px),
+    radial-gradient(circle at 71% 6%, #FFF1DE 0 1.1px, transparent 1.7px), radial-gradient(circle at 78% 27%, #FFF1DE 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 86% 15%, #FFF1DE 0 1px, transparent 1.6px), radial-gradient(circle at 93% 38%, #FFF1DE 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 4% 42%, #FFF1DE 0 0.9px, transparent 1.5px), radial-gradient(circle at 67% 19%, #FFF1DE 0 0.7px, transparent 1.3px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 34%, transparent 52%);
+          mask-image: linear-gradient(180deg, #000 0%, #000 34%, transparent 52%);
+}
+.dh-nightfill { opacity: 0; }
+.dh-nightfill-far { --rise: 3%; animation: dhRise 1.5s cubic-bezier(0.22,1,0.36,1) both, dhGone 1.4s cubic-bezier(0.45,0,0.4,1) 0.15s both; }
+.dh-nightfill-mid { --rise: 6%; animation: dhRise 1.6s cubic-bezier(0.22,1,0.36,1) both, dhGone 1.4s cubic-bezier(0.45,0,0.4,1) 0.25s both; }
+@keyframes dhGone { from { opacity: 1; } }
+/* Beams swing out from the vertical (--a) about the sun. */
+.dh-beam { transform-box: view-box; transform-origin: 2000px 600px; animation: dhFan 1.25s cubic-bezier(0.22,1,0.36,1) var(--bd) both; }
+@keyframes dhFan { from { transform: rotate(var(--a)); opacity: 0; } 30% { opacity: 1; } }
+.dh-sunlit { animation: dhSunlit 1.3s ease-out 0.25s both; }
+@keyframes dhSunlit { from { stroke: #3A2A20; } }
+.dh-sunlit-fill { animation: dhSunlitFill 1.3s ease-out 0.3s both; }
+@keyframes dhSunlitFill { from { fill: #4A1A0E; } }
+.dh-sunlit-crest { animation: dhGlowUp 1s ease-out 1.1s both; }
+.dh-halo { --rise: 10%; animation: dhRise 1.7s cubic-bezier(0.22,1,0.36,1) both, dhGlowUp 1.2s ease-out 0.6s both; }
+@keyframes dhGlowUp { from { opacity: 0; } }
+.dh-rim-draw { stroke-dasharray: 1 1; animation: dhDraw 0.95s cubic-bezier(0.3,0,0.2,1) 1s both; }
+/* Paths use pathLength=1, so a dash of 1 is the whole stroke. */
+.dh-code { stroke-dasharray: 1 1; animation: dhDraw var(--t) cubic-bezier(0.65,0,0.35,1) var(--at) both; }
+.dh-code-stripe  { --t: 0.9s;  --at: 1.35s; }
+.dh-code-brace-l { --t: 0.4s;  --at: 1.95s; }
+.dh-code-brace-r { --t: 0.4s;  --at: 2.08s; }
+@keyframes dhDraw { from { stroke-dashoffset: 1; } }
 .dh-code-chev { transform-box: fill-box; animation: dhType 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
-.dh-code-chev-l { transform-origin: 100% 50%; animation-delay: 1.5s; }
-.dh-code-chev-r { transform-origin: 0% 50%; animation-delay: 1.64s; }
+.dh-code-chev-l { transform-origin: 100% 50%; animation-delay: 2.15s; }
+.dh-code-chev-r { transform-origin: 0% 50%; animation-delay: 2.28s; }
 @keyframes dhType { from { transform: scaleX(0); } }
+/* Repeat views in a session (html[data-dh-seen], set in layout.tsx) and
+   reduced motion skip the opening: the layers only rise into place. */
+[data-dh-seen] .dh-open { animation: none; }
+[data-dh-seen] .dh-halo { animation: dhRise 1.7s cubic-bezier(0.22,1,0.36,1) both; }
+[data-dh-seen] .dh-glow { animation: dhBreathe 7s ease-in-out infinite; }
+[data-dh-seen] .dh-night, [data-dh-seen] .dh-nightfill, [data-dh-seen] .dh-flare { display: none; }
+[data-dh-seen] .dh-embers { --ea: 0.3s; }
 @media (prefers-reduced-motion: reduce) {
-  .dh-code { stroke-dashoffset: 0; animation: none; }
-  .dh-code-chev { animation: none; }
-  .dh-flare { display: none; }
+  .dh-open, .dh-glow { animation: none !important; }
+  .dh-night, .dh-nightfill, .dh-flare { display: none; }
 }
 
 /* Dusk stars, only where the sky has gone dark. */
@@ -340,11 +390,11 @@ body::after {
 .dh-stars-2 { transform: scale(-1, 1); animation-duration: 6.5s; animation-delay: -3s; }
 @keyframes dhTwinkle { from { opacity: 0.35; } to { opacity: 0.95; } }
 
-.dh-embers { position: absolute; left: var(--sun-x); top: 60%; }
+.dh-embers { position: absolute; left: var(--sun-x); top: 60%; --ea: 2.5s; }
 .dh-ember {
   position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%;
   background: radial-gradient(circle, #FFF2D6 0 30%, rgba(255,190,120,0.6) 34%, rgba(255,160,90,0) 70%);
-  opacity: 0; animation: dhEmber var(--d) linear var(--dl) infinite; will-change: transform, opacity;
+  opacity: 0; animation: dhEmber var(--d) linear calc(var(--dl) + var(--ea)) infinite; will-change: transform, opacity;
 }
 @keyframes dhEmber {
   0%   { opacity: 0; transform: translate(0, 0); }
@@ -427,6 +477,100 @@ body::after {
 @keyframes dhParFront { to { transform: translateY(5%); } }
 @keyframes dhSunset   { to { transform: translateY(42%); opacity: 0.25; } }
 @keyframes dhDusk     { to { opacity: 0.5; } }
+
+/* View source (DesertHero's useSourceLens): the scene as its own drawing,
+   clipped to a lens that follows the pointer over the art. Hidden until the
+   lens opens. Strokes keep their pixel width at any scale (non-scaling), and
+   each anchor point is a zero-length stroke with a square cap, so the nodes
+   are the same size on every screen. */
+.dh-src { position: absolute; inset: 0; visibility: hidden; clip-path: circle(0 at 0 0); background: #110E0B; }
+.dh-src svg :is(path, circle) { vector-effect: non-scaling-stroke; fill: none; }
+.bp-grid { stroke: rgba(242,228,206,0.045); stroke-width: 1; }
+.bp-grid-major { stroke: rgba(242,228,206,0.09); }
+.bp-guide { stroke: rgba(255,197,120,0.3); stroke-width: 1; stroke-dasharray: 3 6; }
+.bp-horizon { stroke: rgba(255,197,120,0.45); }
+.bp-ring { stroke: rgba(255,197,120,0.22); stroke-width: 1; stroke-dasharray: 2 5; }
+.bp-line { stroke: #F2E4CE; stroke-width: 1.25; stroke-linejoin: round; }
+.bp-line-mid { stroke: rgba(242,228,206,0.5); stroke-width: 1; }
+.bp-line-far { stroke: rgba(242,228,206,0.32); stroke-width: 1; }
+.bp-code { stroke: #FF7A3D; stroke-width: 1.6; }
+.bp-handle { stroke: rgba(255,122,61,0.6); stroke-width: 1; }
+.bp-leader { stroke: rgba(255,122,61,0.75); stroke-width: 1; stroke-dasharray: 2 3; }
+.bp-cp { stroke: #FF7A3D; stroke-width: 6; stroke-linecap: round; }
+.bp-node { stroke: #F2E4CE; stroke-width: 7; stroke-linecap: square; }
+.bp-node-in { stroke: #110E0B; stroke-width: 3; stroke-linecap: square; }
+.bp-node-sm { stroke: rgba(242,228,206,0.45); stroke-width: 4; stroke-linecap: square; }
+.bp-sel { stroke: #FF7A3D; stroke-width: 1; }
+.bp-sel-h { stroke: #FF7A3D; stroke-width: 9; stroke-linecap: square; }
+.bp-sel-h-in { stroke: #F2E4CE; stroke-width: 7; stroke-linecap: square; }
+/* Labels: a box the artboard's size (.dh-layer), each one placed in it in %. */
+.bp-tags { font: 500 11px/1 var(--font-mono); letter-spacing: 0.01em; color: rgba(242,228,206,0.88); white-space: nowrap; }
+.bp-tag { position: absolute; padding: 5px 7px; background: #110E0B; border: 1px solid rgba(242,228,206,0.16); border-radius: 3px; }
+.bp-tag i { font-style: normal; color: #FF7A3D; }
+.bp-tag em { font-style: normal; color: #FFC578; }
+.bp-pill { position: absolute; padding: 5px 8px; background: #FF7A3D; color: #17140F; border-radius: 3px; font-weight: 600; }
+.bp-swatch { display: inline-block; width: 8px; height: 8px; margin-right: 7px; vertical-align: -0.5px; border-radius: 1px; box-shadow: 0 0 0 1px rgba(242,228,206,0.25); }
+@media (max-width: 1023.98px), (orientation: portrait) { .bp-tags { font-size: 9.5px; } }
+
+/* The lens's ring (scaled to its radius by useSourceLens), its crosshair, and
+   the artboard coordinates under it. */
+.dh-lens {
+  position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  box-shadow: 0 0 0 1px rgba(255,231,188,0.7), 0 0 0 6px rgba(17,14,11,0.35), 0 0 40px 6px rgba(255,150,80,0.25);
+}
+.dh-lens::before, .dh-lens::after { content: ''; position: absolute; left: 50%; top: 50%; background: rgba(255,231,188,0.8); }
+.dh-lens::before { width: 15px; height: 1px; margin: -0.5px 0 0 -7.5px; }
+.dh-lens::after { width: 1px; height: 15px; margin: -7.5px 0 0 -0.5px; }
+.dh-lens-read {
+  position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; white-space: pre;
+  padding: 4px 7px; border-radius: 3px; background: #FFE7BC; color: #17140F; font: 600 10.5px/1 var(--font-mono); letter-spacing: 0.02em;
+}
+.hero.dh-xray { cursor: crosshair; }
+/* Touch: a finger dragged sideways over the scene moves the lens; dragging up
+   or down still scrolls, and pinch still zooms. */
+.hero { touch-action: pan-y pinch-zoom; }
+.dh-scene { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.dh-probe { position: absolute; left: var(--sun-x); top: 0; width: 0; height: 0; }
+
+/* The hint, shown after the opening's sweep until the lens has been used.
+   Narrow screens: short, in the top right corner of the band, under the nav
+   and clear of the saguaro's crown. Desktop: in the sky right of the crown. */
+.dh-hint {
+  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 70px); right: 12px; display: flex; align-items: center; gap: 7px;
+  padding: 6px 10px 6px 9px; border-radius: 999px; background: rgba(17,14,11,0.62); border: 1px solid rgba(255,231,188,0.22);
+  color: rgba(244,241,234,0.9); font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.03em; white-space: nowrap;
+  opacity: 0; translate: 0 6px; transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.22,1,0.36,1);
+}
+.dh-hint[data-on] { opacity: 1; translate: 0 0; }
+.dh-hint-long, .dh-hint-touch { display: none; }
+@media (min-width: 1024px) and (orientation: landscape) {
+  .dh-hint { top: 23cqh; right: auto; left: min(var(--sun-x) + 22cqh, 100% - 310px); padding: 7px 12px 7px 10px; gap: 8px; font-size: 11px; letter-spacing: 0.04em; }
+  .dh-hint-long { display: inline; }
+  .dh-hint-short { display: none; }
+}
+@media (hover: none) {
+  .dh-hint-long, .dh-hint-short { display: none; }
+  .dh-hint-touch { display: inline; }
+}
+
+/* "outshine." catches the sun: a glint runs across the word as the sun flares
+   (and again on hover, page.tsx). The glint is the word again in ::after
+   (from data-text, so the page's text has it once), clipped to the letters,
+   and wider than the word so the italic's overhang is lit too. */
+.hero-shine { position: relative; display: inline-block; animation: heroShineGlow 1.4s ease 2.4s both; }
+@keyframes heroShineGlow { 40% { text-shadow: 0 0 0.5em rgba(255,150,80,0.75), 0 0 0.12em rgba(255,214,160,0.5); } }
+.hero-shine::after {
+  content: attr(data-text); position: absolute; inset: 0 -0.3em 0 -0.1em; padding: 0 0.3em 0 0.1em; pointer-events: none;
+  color: transparent; text-shadow: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,240,214,0.35) 45%, #FFF6E6 50%, rgba(255,240,214,0.35) 55%, transparent 62%) no-repeat;
+  background-size: 300% 100%; background-position: 0% 0;
+  -webkit-background-clip: text; background-clip: text;
+  animation: heroGlint 1.1s cubic-bezier(0.45,0,0.2,1) 2.45s both;
+}
+@keyframes heroGlint { from { background-position: 100% 0; } }
+[data-dh-seen] .hero-shine { animation-delay: 0.5s; }
+[data-dh-seen] .hero-shine::after { animation-delay: 0.55s; }
+@media (prefers-reduced-motion: reduce) { .hero-shine, .hero-shine::after { animation: none; } }
 
 /* ── Live status dot (radar ping) ── */
 /* (embers: glowing motes rising from the horizon) */

@@ -15,28 +15,34 @@ import {
  * stretched to the scene's height and centred on --sun-x, so the layers stay in
  * register at any size while each one can move on its own: they rise into place
  * on load and drift apart on scroll (CSS only, .dh-* in globals.css), and on
- * desktop they shift with the pointer (the one bit of JS, below). No layer
- * needs JS to paint.
+ * desktop they shift with the pointer. No layer needs JS to paint.
  *
- * Opening: once the ground has risen, the saguaro is "coded": its stripe fills
- * from the ground up, the braces draw, the chevrons type outward, then the
- * sun flares and the embers start.
+ * Opening (CSS only, once per session): the scene starts at night, the sun
+ * comes up behind the horizon, the sunburst's beams fan open, the light runs
+ * along the ridge tops, then the saguaro is "coded" (its stripe fills from the
+ * ground up, the braces draw, the chevrons type outward) and the sun flares.
+ * Repeat views in the session skip it (html[data-dh-seen], set in layout.tsx).
  *
- * The sun rim-lights the foreground skyline, and the far saguaros appear only
- * where they fit whole on screen.
+ * View source: a lens follows the pointer over the art (touch and drag on
+ * phones) and shows the scene as its own drawing: outlines, anchor points,
+ * bezier handles, the gradients' stops and snippets of the paths' code. After
+ * the opening it sweeps the saguaro once by itself, so people find it.
  *
  * Desktop (1024px and wider, landscape): the scene fills the hero and the copy
- * sits on its dark left side;
- * the saguaro is planted in the paper ridge along the hero's foot.
- * Narrower or portrait screens: the scene is a band across the top and the copy sits on
- * the ground under it; the saguaro is planted in a low mound.
+ * sits on its dark left side; the saguaro is planted in the paper ridge along
+ * the hero's foot. Narrower or portrait screens: the scene is a band across the
+ * top and the copy sits on the ground under it; the saguaro is planted in a low
+ * mound.
  */
+
+type Pt = [number, number]
 
 const VIEWBOX = '0 0 4000 1000'
 
 // The badge is drawn in a 1000-unit square with its horizon at y=530. Placed
 // here at 1.19x with that horizon on the hero's horizon (y=600).
 const BADGE_AT = 'translate(2000 600) scale(1.19) translate(-500 -530)'
+const badgeToArt = ([x, y]: Pt): Pt => [2000 + 1.19 * (x - 500), 600 + 1.19 * (y - 530)]
 // The saguaro itself is drawn a size down from the badge's (0.87x, about the
 // point where its trunk leaves the bottom of the scene), with a thinner, warmer
 // outline: sunlit, and a step below the headline's white, so the scene carries
@@ -52,17 +58,56 @@ const [CHEVRON_LEFT, CHEVRON_RIGHT] = BADGE_CHEVRONS.split(/ (?=M)/)
 // The badge's facets: a small one on the left foothill, then the two peaks'.
 // The small one is hidden where it would sit under the stats (globals.css).
 const [FACET_SMALL, FACET_LEFT, FACET_RIGHT] = BADGE_FACETS.split(/ (?=M)/)
+// The saguaro's stripe, drawn from the ground up (starts below the hero's bottom edge).
+const STRIPE = 'M500,900 V243'
 
-// Sunburst: the badge's seven wedges (15° wide, 12.5° apart), run out far
-// enough to cover the widest screen.
-const RAYS = [[0, 15], [27.5, 42.5], [55, 70], [82.5, 97.5], [110, 125], [137.5, 152.5], [165, 180]]
-  .map(([a, b]) => {
-    const p = (deg: number) => `${(2000 + 3000 * Math.cos((deg * Math.PI) / 180)).toFixed(1)},${(600 - 3000 * Math.sin((deg * Math.PI) / 180)).toFixed(1)}`
-    return `M2000,600 L${p(a)} L${p(b)} Z`
-  })
-  .join(' ')
-
+const f1 = (n: number) => +n.toFixed(1)
+const at = (deg: number, r: number): Pt => [2000 + r * Math.cos((deg * Math.PI) / 180), 600 - r * Math.sin((deg * Math.PI) / 180)]
 const poly = (pts: string) => `M${pts.trim().split(/\s+/).join(' L')}`
+const line = (pts: Pt[]) => 'M' + pts.map(([x, y]) => `${f1(x)},${f1(y)}`).join(' L')
+
+/** A path's anchor points and bezier handles (absolute M L H V C Q A Z only, which is all these use). */
+function nodes(d: string) {
+  const t = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) ?? []
+  const anchors: Pt[] = []
+  const handles: [Pt, Pt][] = []
+  let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0
+  const n = () => parseFloat(t[i++])
+  while (i < t.length) {
+    if (/[A-Za-z]/.test(t[i])) cmd = t[i++]
+    const p0: Pt = [x, y]
+    switch (cmd) {
+      case 'M': x = n(); y = n(); sx = x; sy = y; anchors.push([x, y]); cmd = 'L'; break
+      case 'L': x = n(); y = n(); anchors.push([x, y]); break
+      case 'H': x = n(); anchors.push([x, y]); break
+      case 'V': y = n(); anchors.push([x, y]); break
+      case 'C': { const c1: Pt = [n(), n()], c2: Pt = [n(), n()]; x = n(); y = n(); handles.push([p0, c1], [[x, y], c2]); anchors.push([x, y]); break }
+      case 'Q': { const c: Pt = [n(), n()]; x = n(); y = n(); handles.push([p0, c], [[x, y], c]); anchors.push([x, y]); break }
+      case 'A': n(); n(); n(); n(); n(); x = n(); y = n(); anchors.push([x, y]); break
+      case 'Z': case 'z': x = sx; y = sy; break
+      default: i++
+    }
+    if ((cmd === 'Z' || cmd === 'z') && i < t.length && !/[A-Za-z]/.test(t[i])) i++
+  }
+  return { anchors, handles }
+}
+// Anchor marks: a zero-length stroke per point, drawn with a square cap at a
+// fixed pixel size (non-scaling stroke), so they read as a vector editor's nodes.
+const marks = (pts: Pt[]) => pts.map(([x, y]) => `M${f1(x)},${f1(y)}h0.01`).join('')
+const onScene = (pts: Pt[]) => pts.filter(([x, y]) => y < 999 && x > 0 && x < 4000)
+
+// Sunburst: the badge's seven red wedges (15° wide, 12.5° apart), and the six
+// light beams between them, run out far enough to cover the widest screen. The
+// sky is the wedges' red underneath and the beams are laid over it, so the
+// opening can fan the beams open from the top.
+const WEDGES: Pt[] = [[0, 15], [27.5, 42.5], [55, 70], [82.5, 97.5], [110, 125], [137.5, 152.5], [165, 180]]
+const wedge = ([a, b]: Pt) => `M2000,600 L${at(a, 3000).map(f1).join(',')} L${at(b, 3000).map(f1).join(',')} Z`
+// Each beam starts folded up to the vertical and swings out to its place (--a),
+// the inner pair first (--bd).
+const BEAMS = WEDGES.slice(0, -1).map(([, a], i) => {
+  const b = WEDGES[i + 1][0]
+  return { d: wedge([a, b]), from: `${f1((a + b) / 2 - 90)}deg`, delay: `${0.35 + 0.1 * Math.abs(i - 2.5) - 0.05}s` }
+})
 
 // Far mesas: flat tops standing on the horizon, nothing near the sun.
 const FAR = poly(`0,604 0,582 120,570 180,556 300,556 340,572 470,576 520,564 640,562 690,578 820,582 900,566
@@ -92,6 +137,14 @@ const FRONT_RIGHT = poly(`2580,1000 2580,709.3 2595,701.2 2668,756 2700,742 2722
 // One lightning facet on the right ridge's tallest peak: the badge's own right
 // facet, drawn a size down.
 const FRONT_RIGHT_FACET = poly('2827,677 2853,781 2813,767 2882,892 2737,789') + ' Z'
+
+// Rim light: the foreground skyline from the saguaro's foot out to each edge
+// (the badge's ridge, then the front ridge beyond it), so the opening can run
+// the light along it outward from the sun.
+const RIDGE_LINE = nodes(BADGE_MOUNTAINS).anchors.slice(1, -1).map(badgeToArt) // its skyline, left to right
+const RIDGE_MID = RIDGE_LINE.findIndex(([x]) => Math.abs(x - 2000) < 1)
+const RIM_LEFT = line([...RIDGE_LINE.slice(0, RIDGE_MID + 1).reverse(), ...nodes(FRONT_LEFT).anchors.slice(3, -1)])
+const RIM_RIGHT = line([...RIDGE_LINE.slice(RIDGE_MID), ...nodes(FRONT_RIGHT).anchors.slice(3, -1)])
 
 // Narrow screens: a low mound of ground the saguaro's trunk is planted in, so
 // it ends on a rounded crest instead of being cut flat by the scene's bottom
@@ -125,13 +178,48 @@ const SAGUAROS: { d: string; w: number; cls: string }[] = [
 
 // Embers lifting off the ground around the saguaro: offset from the sun (in
 // hundredths of the scene height), size (px), duration and delay (s), drift.
-// They start once the opening has played (EMBERS_AFTER).
-const EMBERS_AFTER = 1.9
+// They start once the opening has played (--ea in globals.css).
 const EMBERS: [number, number, number, number, number, number][] = [
   [-26, 6, 4, 11, 0, 3], [-17, 4, 3, 14, 3.2, -2], [-9, 8, 5, 12, 1.4, 4], [-3, 3, 3, 16, 5.6, -3],
   [6, 5, 4, 13, 2.3, 2], [13, 7, 3, 15, 7.1, -4], [21, 4, 5, 11.5, 0.8, 3], [29, 6, 3, 17, 4.4, -2],
   [-36, 9, 3, 18, 6.3, 2], [37, 9, 4, 14.5, 9.0, -3], [-21, 12, 3, 19, 10.4, 4], [17, 11, 3, 16.5, 12.2, -3],
 ]
+
+/* ─────────────────────────── the blueprint (view source) ─────────────────────────── */
+
+// The sky gradient's stops, as rings around the sun (r = stop × 1680).
+const SKY_STOPS: [number, string][] = [[0.127, '#FFC578'], [0.233, '#FF974E'], [0.333, '#F5602B'], [0.53, '#9E2C15'], [0.77, '#3A160C']]
+const range = (from: number, to: number, step: number) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step)
+const GRID = (step: number) =>
+  range(0, 4000, step).map((x) => `M${x},0 V1000`).join('') + range(0, 1000, step).map((y) => `M0,${y} H4000`).join('')
+const RAY_EDGES = WEDGES.flat().map((a) => `M2000,600 L${at(a, 3000).map(f1).join(',')}`).join('')
+
+const CACTUS_NODES = nodes(BADGE_CACTUS)
+const BRACE_NODES = [nodes(BADGE_BRACE_LEFT), nodes(BADGE_BRACE_RIGHT)]
+const CACTUS_MARKS = marks([...CACTUS_NODES.anchors, ...BRACE_NODES.flatMap((b) => b.anchors), [500, 243]])
+const BRACE_HANDLES = BRACE_NODES.flatMap((b) => b.handles)
+const BADGE_MARKS = marks([...nodes(BADGE_MOUNTAINS).anchors.slice(1, -1), ...nodes(FACET_LEFT).anchors, ...nodes(FACET_RIGHT).anchors])
+const FRONT_MARKS = marks(onScene([...nodes(FRONT_LEFT).anchors, ...nodes(FRONT_RIGHT).anchors, ...nodes(FRONT_RIGHT_FACET).anchors]))
+
+// The saguaro's selection box, in artboard units: its outline's extent (the
+// outline stroke reaches 16.6 units outside the path) down to the hero's foot.
+const SEL = { l: 1812, r: 2188, t: 287, b: 1000 }
+const SEL_HANDLES = marks([[SEL.l, SEL.t], [2000, SEL.t], [SEL.r, SEL.t], [SEL.l, 652], [SEL.r, 652]])
+
+const FAR_MARKS = marks(onScene(nodes(FAR).anchors))
+const MID_MARKS = marks(onScene(nodes(MID).anchors))
+
+// Where a label sits on the artboard, and which of its edges is pinned there.
+// Labels are laid out in a box the artboard's size and place (.bp-tags is also
+// a .dh-layer), so they rise, settle and drift exactly as the drawing does.
+function tag(x: number, y: number, ax: 'l' | 'c' | 'r', ay: 'm' | 'b'): React.CSSProperties {
+  return {
+    left: `${f1(x / 40)}%`, top: `${f1(y / 10)}%`,
+    translate: `${ax === 'l' ? '0' : ax === 'c' ? '-50%' : '-100%'} ${ay === 'm' ? '-50%' : '-100%'}`,
+  }
+}
+
+/* ─────────────────────────── behaviour ─────────────────────────── */
 
 /**
  * Desktop pointer parallax: each [data-depth] wrapper slides up to `depth` px
@@ -175,9 +263,192 @@ function usePointerParallax(ref: React.RefObject<HTMLDivElement | null>) {
   }, [ref])
 }
 
+// The opening's own sweep of the lens: up the left arm past the brace, over the
+// crown, down the right arm (artboard units), starting this long after the
+// scene's first frame (just after the sun's flare).
+const SWEEP: Pt[] = [[1838, 790], [1868, 590], [1935, 420], [2045, 330], [2140, 450], [2178, 640]]
+const SWEEP_AT = 2950
+const SWEEP_MS = 2600
+const smooth = (t: number) => t * t * (3 - 2 * t)
+function sweepPoint(t: number): Pt {
+  // Catmull-Rom through the points.
+  const n = SWEEP.length - 1
+  const s = Math.min(n - 1e-6, Math.max(0, t * n))
+  const i = Math.floor(s), u = s - i
+  const p = (k: number) => SWEEP[Math.min(n, Math.max(0, k))]
+  const [p0, p1, p2, p3] = [p(i - 1), p(i), p(i + 1), p(i + 2)]
+  const c = (a: number, b: number, c2: number, d: number) =>
+    0.5 * (2 * b + (-a + c2) * u + (2 * a - 5 * b + 4 * c2 - d) * u * u + (-a + 3 * b - 3 * c2 + d) * u * u * u)
+  return [c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])]
+}
+
+/**
+ * The view-source lens: .dh-src (the blueprint) is clipped to a circle that
+ * follows the pointer while it is over the art (not the copy), or a finger
+ * pressed and dragged over the scene; a ring and a coordinate readout ride
+ * along. Eased on animation frames and written straight to the DOM, so React
+ * never re-renders. After the opening it sweeps the saguaro once by itself,
+ * then a hint stays up until the lens has been used.
+ */
+function useSourceLens(ref: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const scene = ref.current
+    const hero = scene?.parentElement
+    const src = scene?.querySelector<HTMLElement>('.dh-src')
+    const ring = scene?.querySelector<HTMLElement>('.dh-lens')
+    const read = scene?.querySelector<HTMLElement>('.dh-lens-read')
+    const hint = scene?.querySelector<HTMLElement>('.dh-hint')
+    const probe = scene?.querySelector<HTMLElement>('.dh-probe')
+    if (!scene || !hero || !src || !ring || !read || !hint || !probe) return
+    const col = hero.querySelector<HTMLElement>('.hero-col')
+    const wide = window.matchMedia('(min-width: 1024px) and (orientation: landscape)')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const store = (k: string, v?: string) => { try { if (v) sessionStorage.setItem(k, v); return sessionStorage.getItem(k) } catch { return null } }
+
+    let W = 0, H = 0, sunX = 0, R = 100
+    let x = 0, y = 0, r = 0, tx = 0, ty = 0, tr = 0
+    let raf = 0, shown = false, label = ''
+    let sweepT0 = 0, sweepTimer = 0
+    let inView = true
+    let finger: number | null = null
+    let last: { cx: number; cy: number; target: EventTarget | null } | null = null
+
+    const measure = () => {
+      W = scene.clientWidth
+      H = scene.clientHeight
+      sunX = probe.offsetLeft
+      R = wide.matches ? Math.min(150, Math.max(96, H * 0.16)) : Math.min(124, Math.max(84, W * 0.24))
+      ring.style.width = ring.style.height = `${2 * R}px`
+    }
+    const toScene = ([ax, ay]: Pt): Pt => [sunX + ((ax - 2000) * H) / 1000, (ay * H) / 1000]
+
+    const paint = () => {
+      if (r < 0.5) {
+        if (shown) { src.style.visibility = 'hidden'; ring.style.opacity = read.style.opacity = '0'; shown = false }
+        return
+      }
+      if (!shown) { src.style.visibility = 'visible'; shown = true }
+      src.style.clipPath = `circle(${f1(r)}px at ${f1(x)}px ${f1(y)}px)`
+      ring.style.transform = `translate3d(${f1(x - R)}px, ${f1(y - R)}px, 0) scale(${(r / R).toFixed(3)})`
+      ring.style.opacity = read.style.opacity = Math.min(1, (r / R) * 1.4).toFixed(2)
+      read.style.transform = `translate3d(${f1(x + r * 0.72 + 6)}px, ${f1(y + r * 0.72 + 6)}px, 0)`
+      const next = `x ${Math.round(2000 + ((x - sunX) * 1000) / H)}  y ${Math.round((y * 1000) / H)}`
+      if (next !== label) read.textContent = label = next
+    }
+
+    const tick = (now: number) => {
+      raf = 0
+      if (sweepT0) {
+        const t = (now - sweepT0) / SWEEP_MS
+        if (t >= 1) { sweepT0 = 0; tr = 0; showHint() }
+        else {
+          ;[x, y] = toScene(sweepPoint(smooth(t)))
+          tx = x; ty = y
+          r = tr = R * (t < 0.14 ? smooth(t / 0.14) : t > 0.8 ? smooth((1 - t) / 0.2) : 1)
+        }
+      }
+      const snap = still.matches
+      x += (tx - x) * (snap ? 1 : 0.32)
+      y += (ty - y) * (snap ? 1 : 0.32)
+      r += (tr - r) * (snap ? 1 : 0.2)
+      if (tr === 0 && r < 0.5) r = 0
+      paint()
+      if (sweepT0 || Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tr - r) > 0.3) raf = requestAnimationFrame(tick)
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick) }
+
+    const showHint = () => { if (!store('dh-lens')) hint.dataset.on = '' }
+    const used = () => { if (!store('dh-lens')) store('dh-lens', '1'); delete hint.dataset.on }
+
+    // Aim the lens at a point on screen, or close it if the point is off the art.
+    const aim = (cx: number, cy: number, target: EventTarget | null) => {
+      const rect = scene.getBoundingClientRect()
+      const lx = cx - rect.left, ly = cy - rect.top
+      let on = inView && lx >= 0 && ly >= 0 && lx <= rect.width && ly <= rect.height && target instanceof Node && hero.contains(target)
+      if (on && wide.matches && col) {
+        const c = col.getBoundingClientRect()
+        on = cx > c.right + 24 || cx < c.left - 24
+      }
+      if (on) {
+        if (sweepT0) sweepT0 = 0
+        if (r < 0.5) { x = lx; y = ly }
+        tx = lx; ty = ly; tr = R
+        used()
+      } else tr = 0
+      hero.classList.toggle('dh-xray', on && finger === null)
+      kick()
+    }
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      last = { cx: e.clientX, cy: e.clientY, target: e.target }
+      aim(e.clientX, e.clientY, e.target)
+    }
+    const onLeave = () => { last = null; tr = 0; hero.classList.remove('dh-xray'); kick() }
+    const onScroll = () => { if (last) aim(last.cx, last.cy, last.target) }
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return
+      finger = e.pointerId
+      aim(e.clientX, e.clientY, e.target)
+    }
+    const onTouchMove = (e: PointerEvent) => { if (e.pointerId === finger) aim(e.clientX, e.clientY, e.target) }
+    const onUp = (e: PointerEvent) => { if (e.pointerId === finger) { finger = null; tr = 0; kick() } }
+
+    measure()
+    const ro = new ResizeObserver(() => { measure(); paint() })
+    ro.observe(scene)
+    const io = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; if (!inView) { sweepT0 = 0; tr = 0; kick() } })
+    io.observe(scene)
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    hero.addEventListener('pointerdown', onDown)
+    hero.addEventListener('pointermove', onTouchMove, { passive: true })
+    hero.addEventListener('pointerup', onUp)
+    hero.addEventListener('pointercancel', onUp)
+
+    // The opening's sweep, timed from the scene's first frame (its CSS
+    // animations' start), so a late hydration doesn't push it back. Skipped on
+    // repeat views and under reduced motion, where the hint just shows.
+    const seen = document.documentElement.hasAttribute('data-dh-seen')
+    if (seen || still.matches) showHint()
+    else {
+      const flare = scene.querySelector('.dh-flare')?.getAnimations()[0]
+      const begun = typeof flare?.startTime === 'number' ? flare.startTime : Number(document.timeline.currentTime ?? 0)
+      const wait = Math.max(250, begun + SWEEP_AT - Number(document.timeline.currentTime ?? 0))
+      sweepTimer = window.setTimeout(() => {
+        store('dh-seen', '1')
+        if (!inView || r > 0 || document.hidden) { showHint(); return }
+        sweepT0 = performance.now()
+        kick()
+      }, wait)
+    }
+
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(sweepTimer)
+      ro.disconnect()
+      io.disconnect()
+      window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('scroll', onScroll)
+      hero.removeEventListener('pointerdown', onDown)
+      hero.removeEventListener('pointermove', onTouchMove)
+      hero.removeEventListener('pointerup', onUp)
+      hero.removeEventListener('pointercancel', onUp)
+      hero.classList.remove('dh-xray')
+      // Coming back to this page in the same session (client-side), skip the opening.
+      if (store('dh-seen')) document.documentElement.setAttribute('data-dh-seen', '')
+    }
+  }, [ref])
+}
+
+/* ─────────────────────────── the scene ─────────────────────────── */
+
 export default function DesertHero() {
   const ref = useRef<HTMLDivElement>(null)
   usePointerParallax(ref)
+  useSourceLens(ref)
 
   return (
     <>
@@ -213,10 +484,14 @@ export default function DesertHero() {
               <stop offset="1" stopColor={BRAND_INK} />
             </radialGradient>
           </defs>
-          <rect width="4000" height="600" fill="url(#dh-sky)" />
-          <path d={RAYS} fill="url(#dh-ray)" />
+          <rect width="4000" height="600" fill="url(#dh-ray)" />
+          {BEAMS.map((b) => (
+            <path key={b.d} className="dh-beam dh-open" d={b.d} fill="url(#dh-sky)" style={{ '--a': b.from, '--bd': b.delay } as React.CSSProperties} />
+          ))}
           <rect y="600" width="4000" height="400" fill="url(#dh-land)" />
         </svg>
+        {/* The opening's night: over the sky and ground, under the sun and the stars. */}
+        <div className="dh-night dh-open" />
         <div className="dh-stars" />
         <div className="dh-stars dh-stars-2" />
       </div></div>
@@ -225,7 +500,7 @@ export default function DesertHero() {
           one-off flare when the opening finishes. */}
       <div className="dh-plane dh-p-glow"><div className="dh-tilt" data-depth="6">
         <div className="dh-glow" />
-        <div className="dh-flare" />
+        <div className="dh-flare dh-open" />
       </div></div>
 
       <div className="dh-plane dh-p-far"><div className="dh-tilt" data-depth="12">
@@ -240,6 +515,8 @@ export default function DesertHero() {
           </defs>
           <path d={FAR} fill="url(#dh-far)" />
         </svg>
+        {/* The range at night, fading as the sun comes up (its own layer, so the fade is composited). */}
+        <svg className="dh-layer dh-nightfill dh-nightfill-far dh-open" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false"><path d={FAR} fill="#16110F" /></svg>
       </div></div>
 
       <div className="dh-plane dh-p-mid"><div className="dh-tilt" data-depth="20">
@@ -257,6 +534,7 @@ export default function DesertHero() {
             {SAGUAROS.map((s, i) => <path key={i} d={s.d} strokeWidth={s.w} className={s.cls} />)}
           </g>
         </svg>
+        <svg className="dh-layer dh-nightfill dh-nightfill-mid dh-open" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false"><path d={MID} fill="#100D0B" /></svg>
       </div></div>
 
       {/* Scrims darken the sky behind the nav and the copy; they sit under the
@@ -265,10 +543,11 @@ export default function DesertHero() {
       <div className="dh-scrim-side" />
 
       {/* Rim light: the sun catching the foreground skyline, brightest nearest
-          it. A stroke along the front ridges' own outlines, one plane under
-          them (same depth, so it moves with them), so only its outer half
-          shows, as a lit edge. It lets the ridges read where they are ink on
-          dusk; on desktop it is kept out from behind the copy (globals.css). */}
+          it. A stroke along the front ridges' skyline, one plane under them
+          (same depth, so it moves with them), so only its outer half shows, as
+          a lit edge. It lets the ridges read where they are ink on dusk; on
+          desktop it is kept out from behind the copy (globals.css). In the
+          opening it runs outward from the saguaro's foot. */}
       <div className="dh-plane dh-p-rim"><div className="dh-tilt" data-depth="34">
         <svg className="dh-layer dh-in-front" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
           <defs>
@@ -282,9 +561,8 @@ export default function DesertHero() {
             </radialGradient>
           </defs>
           <g fill="none" stroke="url(#dh-rim)" strokeWidth="6" strokeLinejoin="miter" strokeMiterlimit="4">
-            <path d={FRONT_LEFT} />
-            <path d={FRONT_RIGHT} />
-            <path d={BADGE_MOUNTAINS} transform={BADGE_AT} strokeWidth={6 / 1.19} />
+            <path className="dh-rim-draw dh-open" d={RIM_LEFT} pathLength={1} />
+            <path className="dh-rim-draw dh-open" d={RIM_RIGHT} pathLength={1} />
           </g>
         </svg>
       </div></div>
@@ -300,47 +578,134 @@ export default function DesertHero() {
       {/* Foreground: the badge's own ridge, chevrons and saguaro, at hero scale,
           with embers lifting off the ground behind the ridge. */}
       <div className="dh-plane dh-p-front"><div className="dh-tilt" data-depth="34">
-        <div className="dh-embers">
-          {EMBERS.map(([x, y, size, d, delay, dx], i) => (
-            <span key={i} className="dh-ember" style={{ left: `${x}cqh`, top: `${y}cqh`, '--s': `${size}px`, '--d': `${d}s`, '--dl': `${delay + EMBERS_AFTER}s`, '--dx': `${dx}cqh` } as React.CSSProperties} />
-          ))}
-        </div>
-        <svg className="dh-layer dh-in-front" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
+        {/* Soft backlight hugging the saguaro, in a layer of its own so it can
+            fade up with the sunrise without re-blurring every frame. */}
+        <svg className="dh-layer dh-halo dh-open" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
           <defs>
-            {/* Soft backlight hugging the saguaro. Static, so it is blurred once
-                when the layer is drawn, never per frame. */}
             <filter id="dh-halo" x="-45%" y="-20%" width="190%" height="140%">
               <feGaussianBlur stdDeviation="26" />
             </filter>
           </defs>
+          <g transform={BADGE_AT}>
+            <path d={BADGE_CACTUS} transform={CACTUS_AT} fill="none" stroke="#FFD9A6" strokeWidth="120" strokeLinejoin="round" opacity="0.6" filter="url(#dh-halo)" />
+          </g>
+        </svg>
+        <div className="dh-embers">
+          {EMBERS.map(([x, y, size, d, delay, dx], i) => (
+            <span key={i} className="dh-ember" style={{ left: `${x}cqh`, top: `${y}cqh`, '--s': `${size}px`, '--d': `${d}s`, '--dl': `${delay}s`, '--dx': `${dx}cqh` } as React.CSSProperties} />
+          ))}
+        </div>
+        <svg className="dh-layer dh-in-front" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
           <path d={FRONT_LEFT} fill={BRAND_INK} />
           <path d={FRONT_RIGHT} fill={BRAND_INK} />
-          <path d={FRONT_RIGHT_FACET} fill={BRAND_ACCENT} />
+          <path className="dh-sunlit-fill dh-open" d={FRONT_RIGHT_FACET} fill={BRAND_ACCENT} />
           <g transform={BADGE_AT}>
-            {/* Under the ridge, so the light shows against the sky, not the rock. */}
-            <path d={BADGE_CACTUS} transform={CACTUS_AT} fill="none" stroke="#FFD9A6" strokeWidth="120" strokeLinejoin="round" opacity="0.6" filter="url(#dh-halo)" />
             <path d={BADGE_MOUNTAINS} fill={BRAND_INK} />
-            <path className="dh-facet-small" d={FACET_SMALL} fill={BRAND_ACCENT} />
-            <path d={`${FACET_LEFT} ${FACET_RIGHT}`} fill={BRAND_ACCENT} />
+            <path className="dh-facet-small dh-sunlit-fill dh-open" d={FACET_SMALL} fill={BRAND_ACCENT} />
+            <path className="dh-sunlit-fill dh-open" d={`${FACET_LEFT} ${FACET_RIGHT}`} fill={BRAND_ACCENT} />
             <g transform={CHEVRONS_AT}>
-              <path className="dh-code-chev dh-code-chev-l" d={CHEVRON_LEFT} fill={BRAND_ACCENT} />
-              <path className="dh-code-chev dh-code-chev-r" d={CHEVRON_RIGHT} fill={BRAND_ACCENT} />
+              <path className="dh-code-chev dh-code-chev-l dh-open" d={CHEVRON_LEFT} fill={BRAND_ACCENT} />
+              <path className="dh-code-chev dh-code-chev-r dh-open" d={CHEVRON_RIGHT} fill={BRAND_ACCENT} />
             </g>
             <g transform={CACTUS_AT}>
-              <path d={BADGE_CACTUS} fill="none" stroke={CACTUS_OUTLINE} strokeWidth="32" strokeLinejoin="round" />
+              <path className="dh-sunlit dh-open" d={BADGE_CACTUS} fill="none" stroke={CACTUS_OUTLINE} strokeWidth="32" strokeLinejoin="round" />
               <path d={BADGE_CACTUS} fill={BRAND_INK} />
-              {/* Drawn from the ground up (starts below the hero's bottom edge). */}
-              <path className="dh-code dh-code-stripe" d="M500,900 V243" pathLength={1} stroke="#FF7A3D" strokeWidth="22" strokeLinecap="round" fill="none" />
-              <path className="dh-code dh-code-brace-l" d={BADGE_BRACE_LEFT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
-              <path className="dh-code dh-code-brace-r" d={BADGE_BRACE_RIGHT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
+              <path className="dh-code dh-code-stripe dh-open" d={STRIPE} pathLength={1} stroke="#FF7A3D" strokeWidth="22" strokeLinecap="round" fill="none" />
+              <path className="dh-code dh-code-brace-l dh-open" d={BADGE_BRACE_LEFT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
+              <path className="dh-code dh-code-brace-r dh-open" d={BADGE_BRACE_RIGHT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
             </g>
           </g>
           <g className="dh-mound">
             <path d={MOUND} fill={BRAND_INK} />
-            <path d={MOUND_CREST} fill="none" stroke="url(#dh-rim)" strokeWidth="5" opacity="0.8" />
+            <path className="dh-sunlit-crest dh-open" d={MOUND_CREST} fill="none" stroke="url(#dh-rim)" strokeWidth="5" opacity="0.8" />
           </g>
         </svg>
       </div></div>
+
+      {/* View source: the same scene as its drawing, shown only inside the lens
+          (clipped to it by useSourceLens). Each plane sits at its art plane's
+          depth and scroll drift, so the outlines stay on the shapes. */}
+      <div className="dh-src">
+        <div className="dh-plane dh-p-sky"><div className="dh-tilt" data-depth="6">
+          <svg className="dh-layer dh-in-sky" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
+            <path className="bp-grid" d={GRID(50)} />
+            <path className="bp-grid bp-grid-major" d={GRID(200)} />
+            <path className="bp-guide" d={RAY_EDGES} />
+            {SKY_STOPS.map(([s]) => <circle key={s} className="bp-ring" cx="2000" cy="600" r={f1(s * 1680)} />)}
+            <path className="bp-guide bp-horizon" d="M0,600 H4000" />
+            <path className="bp-line" d="M1968,600 H2032 M2000,568 V632" />
+          </svg>
+          <div className="dh-layer bp-tags dh-in-sky">
+            {SKY_STOPS.slice(0, 3).map(([s, c]) => {
+              const [x, y] = at(60, s * 1680)
+              return <span key={s} className="bp-tag" style={tag(x + 12, y, 'l', 'm')}><b className="bp-swatch" style={{ background: c }} />{c} <em>{s}</em></span>
+            })}
+            <span className="bp-tag" style={tag(2200, 594, 'l', 'b')}>horizon <em>y=600</em></span>
+          </div>
+        </div></div>
+        <div className="dh-plane dh-p-far"><div className="dh-tilt" data-depth="12">
+          <svg className="dh-layer dh-in-far" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
+            <path className="bp-line bp-line-far" d={FAR} />
+            <path className="bp-node-sm" d={FAR_MARKS} />
+          </svg>
+        </div></div>
+        <div className="dh-plane dh-p-mid"><div className="dh-tilt" data-depth="20">
+          <svg className="dh-layer dh-in-mid" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
+            <path className="bp-line bp-line-mid" d={MID} />
+            {SAGUAROS.map((s, i) => <path key={i} d={s.d} className={`bp-line bp-line-mid ${s.cls}`} />)}
+            <path className="bp-node-sm" d={MID_MARKS} />
+          </svg>
+          <div className="dh-layer bp-tags dh-in-mid">
+            <span className="bp-tag" style={tag(2540, 526, 'l', 'b')}><i>const</i> MID = poly(<em>`0,1000 0,548…`</em>)</span>
+          </div>
+        </div></div>
+        <div className="dh-plane dh-p-front"><div className="dh-tilt" data-depth="34">
+          <svg className="dh-layer dh-in-front" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
+            <path className="bp-line" d={`${FRONT_LEFT} ${FRONT_RIGHT} ${FRONT_RIGHT_FACET}`} />
+            <path className="bp-node" d={FRONT_MARKS} />
+            <path className="bp-node-in" d={FRONT_MARKS} />
+            <g transform={BADGE_AT}>
+              <path className="bp-line" d={`${BADGE_MOUNTAINS} ${FACET_LEFT} ${FACET_RIGHT}`} />
+              <path className="bp-line dh-facet-small" d={FACET_SMALL} />
+              <path className="bp-line" d={BADGE_CHEVRONS} transform={CHEVRONS_AT} />
+              <path className="bp-node" d={BADGE_MARKS} />
+              <path className="bp-node-in" d={BADGE_MARKS} />
+              <g transform={CACTUS_AT}>
+                <path className="bp-line" d={BADGE_CACTUS} />
+                <path className="bp-code" d={`${STRIPE} ${BADGE_BRACE_LEFT} ${BADGE_BRACE_RIGHT}`} />
+                <path className="bp-handle" d={BRACE_HANDLES.map(([a, c]) => `M${a[0]},${a[1]} L${c[0]},${c[1]}`).join('')} />
+                <path className="bp-cp" d={marks(BRACE_HANDLES.map(([, c]) => c))} />
+                <path className="bp-node" d={CACTUS_MARKS} />
+                <path className="bp-node-in" d={CACTUS_MARKS} />
+              </g>
+            </g>
+            <path className="bp-line dh-mound" d={MOUND} />
+            {/* The saguaro selected, as in a vector editor, with leaders to its labels. */}
+            <path className="bp-sel" d={`M${SEL.l},${SEL.b} V${SEL.t} H${SEL.r} V${SEL.b}`} />
+            <path className="bp-sel-h" d={SEL_HANDLES} />
+            <path className="bp-sel-h-in" d={SEL_HANDLES} />
+            <path className="bp-leader" d="M2000,362 H2194 M1867.5,588 H1804" />
+            <path className="bp-cp" d={marks([[2000, 362], [1867.5, 588]])} />
+          </svg>
+          <div className="dh-layer bp-tags dh-in-front">
+            <span className="bp-pill" style={tag(2000, SEL.t - 10, 'c', 'b')}>&lt;path&gt; saguaro · {CACTUS_NODES.anchors.length} nodes</span>
+            <span className="bp-tag" style={tag(2200, 362, 'l', 'm')}><i>&lt;path</i> d=<em>&quot;{STRIPE}&quot;</em><i> /&gt;</i></span>
+            <span className="bp-tag" style={tag(1798, 588, 'r', 'm')}>d=<em>&quot;…<i>C</i>383,458 380,463 372,468&quot;</em></span>
+          </div>
+        </div></div>
+      </div>
+
+      {/* The lens's ring and coordinate readout, and the hint to try it. */}
+      <div className="dh-lens" />
+      <div className="dh-lens-read" />
+      <div className="dh-hint">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.2 10.2 15 15" /></svg>
+        <span className="dh-hint-long">hover the desert to view its source</span>
+        <span className="dh-hint-short">hover to view source</span>
+        <span className="dh-hint-touch">drag to view source</span>
+      </div>
+      {/* Marks --sun-x, so the lens can map the pointer to artboard units. */}
+      <i className="dh-probe" />
     </div>
 
     {/* The next section's paper, cut as a foreground ridge. Outside the scene so
