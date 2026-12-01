@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import ProjectVisual from '@/components/ProjectVisual'
+import Logo from '@/components/Logo'
 
 /* ─────────────────────────────────────────────────────────────────────────────
    SUNSTATE DEVWORKS — GOOGLE ADS LANDING PAGE
@@ -231,9 +232,7 @@ img{max-width:100%}
 #lp-head{position:fixed;top:0;left:0;right:0;z-index:400;display:flex;align-items:center;justify-content:space-between;
   padding:16px clamp(16px,4vw,52px);transition:padding .3s,background .3s,border-color .3s;border-bottom:1px solid transparent;}
 #lp-head.stuck{padding:10px clamp(16px,4vw,52px);background:rgba(8,14,23,.92);backdrop-filter:blur(20px);border-color:rgba(0,212,200,.1);}
-.lp-logo{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02em;line-height:1;}
-.lp-logo em{color:var(--cyan);font-style:normal}
-.lp-logo small{display:block;font-family:var(--mono);font-size:8.5px;font-weight:400;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin-top:4px;}
+.lp-logo{display:flex;font-size:42px;flex-shrink:0;}
 .lp-head-r{display:flex;align-items:center;gap:14px;}
 .lp-head-tel{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--off-white);transition:color .2s;}
 .lp-head-tel:hover{color:var(--cyan)}
@@ -468,7 +467,7 @@ textarea.lp-f-input{resize:vertical;min-height:84px}
   .lp-head-tel{display:none}
   #lp-head{padding:11px 14px;gap:10px}
   #lp-head.stuck{padding:9px 14px}
-  .lp-logo{font-size:14px;letter-spacing:0;white-space:nowrap;flex-shrink:0}
+  .lp-logo{font-size:36px}
   .lp-head-cta{padding:9px 14px;font-size:11px;letter-spacing:.03em;flex-shrink:0}
   .lp-svc-grid{grid-template-columns:1fr}
   /* Hero: order copy first, but keep the form high — show it right after CTAs */
@@ -484,7 +483,6 @@ textarea.lp-f-input{resize:vertical;min-height:84px}
   .lp-cw-links{flex-direction:column}
   .lp-cw-link{width:100%;justify-content:center}
   .lp-form-title{font-size:21px}
-  .lp-logo small{display:none}
   .lp-formcard-in{padding:22px 18px}
 }
 @media(max-width:480px){
@@ -495,7 +493,7 @@ textarea.lp-f-input{resize:vertical;min-height:84px}
   .lp-h2{font-size:clamp(26px,8vw,38px)}
   .lp-audit-box{padding:24px 18px}
   .lp-eyebrow{font-size:9px;padding:5px 12px}
-  .lp-logo{font-size:13px}
+  .lp-logo{font-size:30px}
   .lp-head-cta{padding:8px 12px;font-size:10.5px}
 }
 `
@@ -660,8 +658,7 @@ export default function LandingPage() {
       {/* ── HEADER ── */}
       <header id="lp-head">
         <div className="lp-logo">
-          SUNSTATE<em>.</em>DEVWORKS
-          <small>Mesa, AZ · Custom Web · Apps · AI</small>
+          <Logo tone="light" />
         </div>
         <div className="lp-head-r">
           <a href={PHONE_HREF} onClick={onCallClick} className="lp-head-tel"><IconPhone /> {PHONE_DISPLAY}</a>

@@ -48,8 +48,10 @@ export default function Footer() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 48, marginBottom: 'clamp(48px, 8vh, 80px)' }}>
           {/* Brand */}
           <div style={{ gridColumn: 'auto', minWidth: 220 }}>
-            <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 11, textDecoration: 'none', marginBottom: 20 }}>
-              <Logo size={20} tagline />
+            <Link href="/" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14, textDecoration: 'none', marginBottom: 22 }}>
+              <Logo variant="stacked" height={80} />
+              {/* The master lockup's tagline, set as live text: at this size the outlined version would be 4px tall. */}
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--faint)' }}>Web · Mobile · AI · Automation</span>
             </Link>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: 14, lineHeight: 1.7, color: 'var(--muted)', maxWidth: 260, marginBottom: 22 }}>
               Custom digital products, engineered from scratch in Mesa, Arizona. You own 100% of everything we build.

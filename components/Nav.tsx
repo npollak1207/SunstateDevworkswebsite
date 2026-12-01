@@ -90,7 +90,7 @@ export default function Nav() {
 
           {/* Wordmark */}
           <Link href="/" className="wm-link" style={{ display: 'flex', alignItems: 'center', gap: 11, textDecoration: 'none', flexShrink: 0 }}>
-            <Logo size={19} />
+            <Logo height={42} />
           </Link>
 
           {/* Desktop nav */}
@@ -182,7 +182,7 @@ export default function Nav() {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 22px', borderBottom: '1px solid var(--line)' }}>
           <Link href="/" onClick={() => setOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-            <Logo size={17} />
+            <Logo height={36} />
           </Link>
           <button onClick={() => setOpen(false)} style={{ background: 'var(--paper-2)', border: '1px solid var(--line)', borderRadius: 3, cursor: 'pointer', color: 'var(--ink)', padding: '7px 9px', display: 'flex' }} aria-label="Close">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12" /></svg>

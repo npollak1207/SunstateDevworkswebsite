@@ -11,8 +11,8 @@
         logo: {
           '@type': 'ImageObject',
           url: 'https://sunstatedevworks.com/logo.png',
-          width: 400,
-          height: 100,
+          width: 512,
+          height: 512,
         },
         image: 'https://sunstatedevworks.com/opengraph-image',
         description: 'Custom web design, iOS & Android app development, branding, and AI automation agency based in Mesa, Arizona. Serving Gilbert, Phoenix, Scottsdale, Chandler, Tempe, and all of the greater Phoenix metro area.',

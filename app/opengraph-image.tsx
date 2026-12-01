@@ -1,22 +1,21 @@
 import { ImageResponse } from 'next/og'
-import { SUN_PATH } from '@/components/SunGlyph'
+import { INLINE_GAP, INLINE_WORD_WIDTH, inlineLockupSvg } from '@/lib/brand'
 
 // Default social share image for every page that doesn't define its own.
 export const alt = 'Sunstate DevWorks: custom web, mobile apps, branding and AI from Mesa, Arizona'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
+// The logo goes in as an SVG image so the badge's gradients render exactly as on the site.
+const LOGO_H = 92
+const LOGO_W = Math.round(LOGO_H * (1 + INLINE_GAP + INLINE_WORD_WIDTH))
+const LOGO_SRC = `data:image/svg+xml;base64,${Buffer.from(inlineLockupSvg()).toString('base64')}`
+
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 80, background: '#F4F1EA', color: '#17140F' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <svg width={96} height={60} viewBox="0 0.5 32 20" fill="none">
-            <path d={SUN_PATH} fill="#F04B1F" />
-            <line x1="1.4" y1="18.6" x2="30.6" y2="18.6" stroke="#17140F" strokeWidth="2.3" strokeLinecap="round" />
-          </svg>
-          <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: '-0.02em' }}>Sunstate DevWorks</div>
-        </div>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '64px 80px 72px', background: '#F4F1EA', color: '#17140F' }}>
+        <img src={LOGO_SRC} width={LOGO_W} height={LOGO_H} alt="" />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1, letterSpacing: '-0.035em', maxWidth: 980 }}>
             Custom web, apps &amp; AI, hand-coded in Arizona.
