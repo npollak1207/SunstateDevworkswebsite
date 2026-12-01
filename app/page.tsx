@@ -318,7 +318,10 @@ export default function HomePage() {
       </section>
 
       {/* ═══════════════════════ TRUST STRIP ═══════════════════════ */}
-      <section style={{ borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', background: 'var(--paper-2)', padding: 'clamp(20px, 3vh, 30px) 0', overflow: 'hidden' }}>
+      {/* No top border: the hero's paper ridge flows straight into this strip.
+          The 1px overlap covers the hero's last (sub-pixel) row, so no dark
+          hairline shows at the seam. */}
+      <section style={{ position: 'relative', marginTop: -1, borderBottom: '1px solid var(--line)', background: 'var(--paper-2)', padding: 'clamp(20px, 3vh, 30px) 0', overflow: 'hidden' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginBottom: 'clamp(12px, 1.8vh, 20px)' }}>
           <p className="eyebrow">Trusted to build for</p>
           <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '0.06em', color: 'var(--faint)' }}>9 Arizona businesses · 50+ products shipped</p>

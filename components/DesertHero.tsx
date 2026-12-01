@@ -73,6 +73,11 @@ const FRONT_RIGHT = poly(`2580,1000 2580,701.2 2595,701.2 2640,730 2700,700 2752
 // One lightning facet, in the badge's manner, on the right ridge's tallest peak.
 const FRONT_RIGHT_FACET = poly('2749.5,692.8 2771.2,779.5 2737.8,767.8 2795.3,872 2674.5,786.1') + ' Z'
 
+// The page's own paper, rising into the bottom of the hero as the nearest
+// ridge: peaks to either side and a low saddle under the saguaro, so the
+// chevrons by its trunk stay whole.
+const RIDGE = 'M0,1000 L0,955 L120,938.5 L210,949 L330,922 L420,935.5 L520,910 L600,926.5 L700,904 L790,920.5 L880,899.5 L960,917.5 L1050,907 L1130,928 L1220,913 L1320,934 L1420,947.5 L1520,968.5 L1610,982 L1680,991 L2320,991 L2390,980.5 L2470,962.5 L2560,944.5 L2650,955 L2740,931 L2830,944.5 L2930,922 L3020,935.5 L3120,917.5 L3210,931 L3320,911.5 L3420,928 L3540,914.5 L3660,932.5 L3780,920.5 L3900,937 L4000,928 L4000,1000 Z'
+
 // A distant saguaro silhouette, base at (x, y), h units tall.
 function farSaguaro(x: number, y: number, h: number) {
   const s = h / 100
@@ -142,6 +147,7 @@ export default function DesertHero() {
   usePointerParallax(ref)
 
   return (
+    <>
     <div ref={ref} className="dh-scene" aria-hidden="true">
       {/* Sky and ground: the badge's light and red ray gradients, run out to dusk. */}
       <div className="dh-plane dh-p-sky"><div className="dh-tilt" data-depth="6">
@@ -270,5 +276,15 @@ export default function DesertHero() {
       {/* Sets the scene down into the ground below it. */}
       <div className="dh-fade" />
     </div>
+
+    {/* The next section's paper, cut as a foreground ridge. Outside the scene so
+        it sits above the hero's grain and matches the paper below exactly. On
+        desktop it shares the scene's artboard (so its saddle sits under the
+        saguaro); narrower, it is a strip of the same ridge along the bottom. */}
+    <div className="hero-ridge" aria-hidden="true">
+      <svg className="dh-layer hero-ridge-wide" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false"><path d={RIDGE} /></svg>
+      <svg className="hero-ridge-narrow" viewBox="0 860 2800 140" preserveAspectRatio="xMinYMax slice" focusable="false"><path d={RIDGE} /></svg>
+    </div>
+    </>
   )
 }
