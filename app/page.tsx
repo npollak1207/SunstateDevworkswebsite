@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useState, useRef, useEffect } from 'react'
-import SunHero from '@/components/SunHero'
+import DesertHero from '@/components/DesertHero'
 import { HomeStructuredData } from '@/components/StructuredData'
 import Reveal from '@/components/Reveal'
 import ProjectCard, { ProjectCardStyles } from '@/components/work/ProjectCard'
@@ -252,29 +252,30 @@ export default function HomePage() {
     <>
       <HomeStructuredData faqs={faqs} />
       {/* ═══════════════════════ HERO (owns the first screen) ═══════════════════════ */}
-      <section className="hero-section" style={{ position: 'relative', minHeight: '100svh', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', overflow: 'hidden', paddingTop: 'calc(96px + env(safe-area-inset-top, 0px))', paddingBottom: 'clamp(36px, 6vh, 96px)', '--sun-h': 'clamp(84px, min(27vh - 62px, 34vw), 250px)' } as React.CSSProperties}>
-        {/* The sun owns the sky; everything else sits on the ground under its
-            horizon line, so the type never has to fight the disc. */}
-        <SunHero />
+      {/* The logo's sunburst opened out into a panorama (components/DesertHero.tsx).
+          Layout and the on-dark color swap live in globals.css under .hero. */}
+      <section className="hero">
+        <DesertHero />
 
         {/* Everything is on screen from the first frame. The only entrance is one
             short settle of the whole block (transform only, never transparent) plus
             the underline draw, so nothing pops in late or shifts once it has landed. */}
-        <div className="in-slide" style={{ '--in-y': '14px', '--in-t': '0.7s', position: 'relative', zIndex: 2, width: '100%', maxWidth: 1120, margin: '0 auto', padding: '0 clamp(20px, 5vw, 44px)', textAlign: 'center' } as React.CSSProperties}>
+        <div className="hero-copy in-slide" style={{ '--in-y': '14px', '--in-t': '0.7s' } as React.CSSProperties}>
+          <div className="hero-col">
           {/* The horizon caption carries the page's H1 so the heading names the
               service and location; the display headline below is the brand line. */}
           <div
-            className="eyebrow hero-eyebrow" style={{ marginTop: 'clamp(24px, 3.4vh, 36px)', marginBottom: 'clamp(14px, 2.6vh, 28px)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 10, maxWidth: '100%' } as React.CSSProperties}
+            className="eyebrow hero-eyebrow" style={{ marginBottom: 'clamp(14px, 2.6vh, 28px)', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, maxWidth: '100%' } as React.CSSProperties}
           >
             <span className="live-dot" style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
-            <h1 style={{ font: 'inherit', letterSpacing: 'inherit', color: 'inherit', display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+            <h1 style={{ font: 'inherit', letterSpacing: 'inherit', color: 'inherit', display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'inherit', gap: 10 }}>
               Mesa, Arizona{" "}
               <span className="hide-mobile">· Web Design &amp; Development Studio</span>
             </h1>
-            <LocalClock />
+            <span className="hero-clock"><LocalClock /></span>
           </div>
 
-          <p className="hero-title" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(37px, min(8.2vw, 11.2vh), 112px)', lineHeight: 0.94, letterSpacing: '-0.035em', color: 'var(--ink)', marginBottom: 'clamp(18px, 2.8vh, 32px)' }}>
+          <p className="hero-title" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, lineHeight: 0.94, letterSpacing: '-0.035em', color: 'var(--ink)', marginBottom: 'clamp(18px, 2.8vh, 32px)' }}>
             <span className="hl-line">
               The studio behind
             </span>
@@ -287,20 +288,20 @@ export default function HomePage() {
           </p>
 
 <p
-            style={{ fontFamily: 'var(--font-body)', fontSize: 'clamp(16px, 1.9vw, 20px)', lineHeight: 1.55, color: 'var(--muted)', maxWidth: 700, margin: '0 auto clamp(22px, 3.2vh, 38px)' } as React.CSSProperties}
+            className="hero-sub" style={{ fontFamily: 'var(--font-body)', fontSize: 'clamp(16px, 1.9vw, 19px)', lineHeight: 1.55, color: 'var(--muted)', maxWidth: 620, marginBottom: 'clamp(22px, 3.2vh, 38px)' } as React.CSSProperties}
           >
             We design and engineer custom websites, apps, and brands for companies that refuse to blend in. Every pixel hand-built. Every line of code <span style={{ color: 'var(--ink)', fontWeight: 500 }}>yours to keep.</span>
           </p>
 
           <div
-            className="hero-cta" style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 'clamp(22px, 3.6vh, 44px)' } as React.CSSProperties}
+            className="hero-cta" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 'clamp(26px, 4.4vh, 52px)' } as React.CSSProperties}
           >
             <Magnetic><Link href="/contact" className="btn btn-primary">Start a Project <span className="btn-arrow"><Arrow s={15} /></span></Link></Magnetic>
             <Link href="/works" className="btn btn-ghost">See Our Work</Link>
           </div>
 
           <div
-            className="hero-stats" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(16px, 3vw, 34px)', flexWrap: 'wrap' } as React.CSSProperties}
+            className="hero-stats" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 3vw, 34px)', flexWrap: 'wrap' } as React.CSSProperties}
           >
             {stats.map((s, i) => (
               <div key={s.l} style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 3vw, 34px)' }}>
@@ -312,8 +313,8 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+          </div>
         </div>
-
       </section>
 
       {/* ═══════════════════════ TRUST STRIP ═══════════════════════ */}
@@ -620,11 +621,6 @@ export default function HomePage() {
         /* Dark manifesto — asymmetric two-column split, collapses to one column */
         .manifesto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 88px); align-items: start; }
         @media (max-width: 860px) { .manifesto-grid { grid-template-columns: 1fr; gap: clamp(40px, 6vh, 56px); } }
-        /* Short / landscape viewports (e.g. phones held sideways) — release the forced 100svh
-           and trim padding so the stacked hero never overflows or clips its stats/CTA */
-        @media (max-height: 680px) and (min-width: 601px) {
-          .hero-section { min-height: auto !important; padding-top: calc(88px + env(safe-area-inset-top, 0px)) !important; padding-bottom: 40px !important; }
-        }
       `}</style>
     </>
   )

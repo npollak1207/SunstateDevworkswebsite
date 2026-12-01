@@ -145,18 +145,6 @@ body::after {
 /* Skip layout/paint for below-the-fold sections until they near the viewport. */
 .cv { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
-/* ── Signature sun keyframes ── */
-@keyframes sunRise {
-  from { transform: translateY(40px) scale(0.96); opacity: 0; }
-  to   { transform: translateY(0) scale(1); opacity: 1; }
-}
-@keyframes sunShimmer {
-  0%, 100% { opacity: 0.55; }
-  50%      { opacity: 0.9; }
-}
-@keyframes slowSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
-@keyframes driftUp { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-
 /* ── Marquee (subtle, editorial) ── */
 @keyframes marqueeX { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marquee-track { animation: marqueeX 110s linear infinite; }
@@ -204,29 +192,130 @@ body::after {
 .idx-row:hover { padding-left: 18px; }
 .idx-row:hover .idx-title { color: var(--accent-deep); }
 
-/* ── Sun motifs ── */
-.sun-rays { animation: slowSpin 120s linear infinite; transform-origin: center; }
-.sun-godrays { transform-origin: 600px 300px; animation: slowSpin 240s linear infinite reverse; }
-/* Scroll parallax for the hero sun: CSS scroll-driven animations, so it costs no
-   JS and runs off the main thread where supported. Elsewhere the sun sits still. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .sun-parallax { animation: sunParallax linear both; animation-timeline: scroll(root block); animation-range: 0 100vh; }
-    .sun-rise { animation: sunRiseScroll linear both; animation-timeline: scroll(root block); animation-range: 0 100vh; }
+/* ── Home hero (app/page.tsx + components/DesertHero.tsx) ──────────────────────
+   Dark ground, the scene as a band on top; from 1024px the scene fills the hero
+   and the copy sits on its dark left side. The hero redefines the ink/paper
+   tokens so the copy, clock and buttons inside it flip to their on-dark colors. */
+.hero {
+  position: relative; overflow: hidden; display: flex; flex-direction: column;
+  background: #17140F; color: #F4F1EA;
+  --ink: #F4F1EA; --paper: #17140F; --muted: rgba(244,241,234,0.76); --faint: rgba(244,241,234,0.62);
+  --line: rgba(244,241,234,0.14); --line-2: rgba(244,241,234,0.24);
+}
+.hero-copy { position: relative; z-index: 2; width: 100%; max-width: 1320px; margin: 0 auto; padding: 10px clamp(20px, 5vw, 44px) clamp(40px, 6vh, 64px); text-align: center; }
+.hero-col { max-width: 760px; margin: 0 auto; }
+.hero-eyebrow, .hero-cta, .hero-stats { justify-content: center; }
+.hero-sub { margin-inline: auto; }
+.hero-clock { display: inline-flex; }
+.hero-title { font-size: clamp(37px, 8.2vw, 76px); }
+@media (min-width: 1024px) {
+  .hero { min-height: 100svh; justify-content: center; }
+  .hero-copy { padding-top: calc(112px + env(safe-area-inset-top, 0px)); padding-bottom: clamp(48px, 9vh, 104px); text-align: left; }
+  .hero-col { margin: 0; max-width: min(47vw, 660px); }
+  .hero-eyebrow, .hero-cta, .hero-stats { justify-content: flex-start; }
+  .hero-sub { margin-inline: 0; }
+  .hero-title { font-size: clamp(52px, 5.3vw, 80px); }  /* the longest line is ~8.3em: fits the 660px column */
+  .hero-stats { flex-wrap: nowrap !important; gap: clamp(14px, 2.2vw - 6px, 34px) !important; }
+  .hero-stats > div { gap: clamp(14px, 2.2vw - 6px, 34px) !important; }
+  .dh-sag-left { display: none; }
+}
+/* Small laptops / iPad landscape: the column is too narrow for the live clock. */
+@media (min-width: 1024px) and (max-width: 1279px) { .hero-clock { display: none; } }
+
+/* The scene. Every layer shares one 4000x1000 artboard with the sun at
+   (2000, 600): stretched to the scene's height and centred on --sun-x, so all
+   the layers stay in register. The scene is a size container, so embers can be
+   placed in cqh (1cqh = 10 artboard units). */
+.dh-scene { position: relative; height: clamp(300px, 50svh, 560px); overflow: hidden; container-type: size; --sun-x: 50%; pointer-events: none; }
+@media (min-width: 1024px) {
+  /* The sun sits right of the copy: about three quarters across the content
+     width, but never closer than 70px plus the saguaro's half-width (22cqh)
+     to the copy column's right edge (mirrors .hero-copy / .hero-col below). */
+  .dh-scene {
+    position: absolute; inset: 0; height: auto;
+    --sun-x: max(50cqw + 0.26 * min(100cqw, 1320px), (100cqw - min(100cqw, 1320px)) / 2 + 44px + min(47cqw, 660px) + 70px + 22cqh);
   }
 }
-@keyframes sunParallax { 0% { transform: none; opacity: 1; } 85% { opacity: 0.32; } 100% { transform: translateY(80px); opacity: 0.32; } }
-@keyframes sunRiseScroll { to { transform: translateY(-44px); } }
-.sun-shimmer { animation: sunShimmer 6s ease-in-out infinite; }
-.sun-atmo { animation: atmoBreath 14s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
-@keyframes atmoBreath { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
-.sun-ember { animation: emberRise linear infinite; will-change: transform, opacity; }
-@keyframes emberRise {
-  0%   { opacity: 0; transform: translateY(10px); }
-  12%  { opacity: 1; }
-  75%  { opacity: 0.6; }
-  100% { opacity: 0; transform: translateY(-165px); }
+.dh-plane { position: absolute; inset: 0; overflow: hidden; contain: paint; }  /* bounds each moving layer to the scene */
+.dh-layer { position: absolute; bottom: 0; left: var(--sun-x); height: 100%; width: auto; max-width: none; aspect-ratio: 4 / 1; translate: -50% 0; display: block; }
+
+.dh-glow {
+  position: absolute; left: var(--sun-x); top: 60%; height: 120%; aspect-ratio: 1.5; translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(255,240,214,0.62) 0%, rgba(255,222,168,0.42) 9%, rgba(255,184,110,0.2) 24%, rgba(255,150,80,0.07) 44%, rgba(255,140,70,0) 70%);
+  animation: dhBreathe 7s ease-in-out infinite;
 }
+@keyframes dhBreathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+
+/* Dusk stars, only where the sky has gone dark. */
+.dh-stars {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 6% 12%, #FFF1DE 0 1px, transparent 1.6px), radial-gradient(circle at 14% 26%, #FFF1DE 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 21% 8%, #FFF1DE 0 1.2px, transparent 1.8px), radial-gradient(circle at 29% 19%, #FFF1DE 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 37% 6%, #FFF1DE 0 1px, transparent 1.6px), radial-gradient(circle at 44% 15%, #FFF1DE 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 3% 34%, #FFF1DE 0 0.8px, transparent 1.4px), radial-gradient(circle at 11% 44%, #FFF1DE 0 1px, transparent 1.6px),
+    radial-gradient(circle at 88% 9%, #FFF1DE 0 1px, transparent 1.6px), radial-gradient(circle at 95% 22%, #FFF1DE 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 80% 4%, #FFF1DE 0 0.7px, transparent 1.3px);
+  -webkit-mask-image: radial-gradient(ellipse 62% 95% at var(--sun-x) 60%, transparent 55%, #000 85%);
+          mask-image: radial-gradient(ellipse 62% 95% at var(--sun-x) 60%, transparent 55%, #000 85%);
+  animation: dhTwinkle 4.5s ease-in-out infinite alternate;
+}
+.dh-stars-2 { transform: scale(-1, 1); animation-duration: 6.5s; animation-delay: -3s; }
+@keyframes dhTwinkle { from { opacity: 0.35; } to { opacity: 0.95; } }
+
+.dh-embers { position: absolute; left: var(--sun-x); top: 60%; }
+.dh-ember {
+  position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%;
+  background: radial-gradient(circle, #FFF2D6 0 30%, rgba(255,190,120,0.6) 34%, rgba(255,160,90,0) 70%);
+  opacity: 0; animation: dhEmber var(--d) linear var(--dl) infinite; will-change: transform, opacity;
+}
+@keyframes dhEmber {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  12%  { opacity: 1; }
+  70%  { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(var(--dx), -34cqh); }
+}
+
+.dh-dusk { position: absolute; inset: 0; background: #17140F; opacity: 0; }
+.dh-scrim-top { position: absolute; inset: 0 0 auto 0; height: 180px; background: linear-gradient(180deg, rgba(23,20,15,0.8) 0%, rgba(23,20,15,0.42) 45%, rgba(23,20,15,0) 100%); }
+.dh-scrim-side { display: none; }
+.dh-fade { position: absolute; inset: auto 0 0 0; height: 24%; background: linear-gradient(180deg, rgba(23,20,15,0), #17140F); }
+@media (min-width: 1024px) {
+  .dh-scrim-side { display: block; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,20,15,0.95) 0%, rgba(23,20,15,0.9) 30%, rgba(23,20,15,0.72) 45%, rgba(23,20,15,0.3) 54%, rgba(23,20,15,0) 61%); }
+  .dh-fade { height: 9%; }
+}
+
+/* Entrance: everything is painted on the first frame; the layers only rise
+   into place, nearest fastest, so the scene opens out with depth. */
+.dh-in-sky   { transform-origin: 50% 60%; animation: dhSettle 1.8s cubic-bezier(0.22,1,0.36,1) both; }
+.dh-in-far   { animation: dhRise 1.5s cubic-bezier(0.22,1,0.36,1) both; --rise: 3%; }
+.dh-in-mid   { animation: dhRise 1.6s cubic-bezier(0.22,1,0.36,1) both; --rise: 6%; }
+.dh-in-front { animation: dhRise 1.7s cubic-bezier(0.22,1,0.36,1) both; --rise: 10%; }
+@keyframes dhSettle { from { transform: scale(1.08); } }
+@keyframes dhRise { from { transform: translateY(var(--rise)); } }
+
+/* Scroll: the planes drift apart (far ones lag most) and the sun sets behind
+   the ranges while dusk falls. CSS scroll-driven animations, so no JS; where
+   they are unsupported the scene just stays put. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .dh-p-sky, .dh-p-glow, .dh-p-far, .dh-p-mid, .dh-p-front, .dh-dusk {
+      animation: linear both; animation-timeline: scroll(root block); animation-range: 0 100vh;
+    }
+    .dh-p-sky   { animation-name: dhParSky; }
+    .dh-p-glow  { animation-name: dhSunset; }
+    .dh-p-far   { animation-name: dhParFar; }
+    .dh-p-mid   { animation-name: dhParMid; }
+    .dh-p-front { animation-name: dhParFront; }
+    .dh-dusk    { animation-name: dhDusk; }
+  }
+}
+@keyframes dhParSky   { to { transform: translateY(26%); } }
+@keyframes dhParFar   { to { transform: translateY(19%); } }
+@keyframes dhParMid   { to { transform: translateY(12%); } }
+@keyframes dhParFront { to { transform: translateY(5%); } }
+@keyframes dhSunset   { to { transform: translateY(42%); opacity: 0.25; } }
+@keyframes dhDusk     { to { opacity: 0.5; } }
 
 /* ── Live status dot (radar ping) ── */
 /* (embers: glowing motes rising from the horizon) */

@@ -72,10 +72,13 @@ export default function Nav() {
   const onLeave = () => { closeTimer.current = setTimeout(() => setDropdownOpen(false), 150) }
   const isActive = (href: string) => pathname === href
   const isSvc = pathname.startsWith('/services')
+  // At the top of the home page the bar floats over the hero's dusk sky, so it
+  // flips to cream until it picks up its paper background on scroll.
+  const onHero = pathname === '/' && !scrolled
 
   return (
     <>
-      <header style={{
+      <header className={onHero ? 'nv-on-hero' : undefined} style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
         transition: 'background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease',
         background: scrolled ? 'rgba(244,241,234,0.82)' : 'transparent',
@@ -90,7 +93,7 @@ export default function Nav() {
 
           {/* Wordmark */}
           <Link href="/" className="wm-link" style={{ display: 'flex', alignItems: 'center', gap: 11, textDecoration: 'none', flexShrink: 0 }}>
-            <Logo height={42} />
+            <Logo height={42} tone={onHero ? 'light' : 'dark'} />
           </Link>
 
           {/* Desktop nav */}
@@ -110,7 +113,7 @@ export default function Nav() {
                 <span className="nv-underline" data-active={isSvc} />
               </button>
 
-              <div style={{
+              <div className="nv-panel" style={{
                 position: 'absolute', top: 'calc(100% + 14px)', left: '50%',
                 transform: dropdownOpen ? 'translateX(-50%) translateY(0)' : 'translateX(-50%) translateY(-8px)',
                 width: 340, background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 4,
@@ -223,6 +226,8 @@ export default function Nav() {
       </div>
 
       <style>{`
+        .nv-on-hero { --ink: #F4F1EA; --paper: #17140F; --muted: rgba(244,241,234,0.8); --line: rgba(244,241,234,0.14); }
+        .nv-on-hero .nv-panel { --ink: #17140F; --paper: #F4F1EA; --muted: #6E685C; --line: rgba(23,20,15,0.12); }
         .wm-glyph { transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); }
         .wm-link:hover .wm-glyph { transform: translateY(-2px); }
         .nv-link { transition: color 0.2s ease; }
