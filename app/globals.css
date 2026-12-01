@@ -197,10 +197,18 @@ body::after {
    and the copy sits on its dark left side. The hero redefines the ink/paper
    tokens so the copy, clock and buttons inside it flip to their on-dark colors. */
 .hero {
-  position: relative; overflow: hidden; display: flex; flex-direction: column;
+  position: relative; overflow: hidden; display: flex; flex-direction: column; isolation: isolate;
   background: #17140F; color: #F4F1EA;
   --ink: #F4F1EA; --paper: #17140F; --muted: rgba(244,241,234,0.76); --faint: rgba(244,241,234,0.62);
   --line: rgba(244,241,234,0.14); --line-2: rgba(244,241,234,0.24);
+}
+/* Film grain: a printed-poster texture that also dithers away the banding dark
+   gradients get on 8-bit screens. Overlay keeps mid-grey neutral, so it adds
+   texture without washing colors out. Above the scene, under the copy. */
+.hero::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 220px 220px;
+  mix-blend-mode: overlay; opacity: 0.34;
 }
 .hero-copy { position: relative; z-index: 2; width: 100%; max-width: 1320px; margin: 0 auto; padding: 10px clamp(20px, 5vw, 44px) clamp(40px, 6vh, 64px); text-align: center; }
 .hero-col { max-width: 760px; margin: 0 auto; }
@@ -237,6 +245,11 @@ body::after {
   }
 }
 .dh-plane { position: absolute; inset: 0; overflow: hidden; contain: paint; }  /* bounds each moving layer to the scene */
+/* Pointer-parallax wrapper inside each plane (DesertHero's usePointerParallax
+   writes its transform). Its own layer only where it can move, so a nudge
+   never repaints the art. */
+.dh-tilt { position: absolute; inset: 0; }
+@media (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) { .dh-tilt { will-change: transform; } }
 .dh-layer { position: absolute; bottom: 0; left: var(--sun-x); height: 100%; width: auto; max-width: none; aspect-ratio: 4 / 1; translate: -50% 0; display: block; }
 
 .dh-glow {
@@ -245,6 +258,32 @@ body::after {
   animation: dhBreathe 7s ease-in-out infinite;
 }
 @keyframes dhBreathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+
+/* The opening's last beat: the sun flares once behind the saguaro. */
+.dh-flare {
+  position: absolute; left: var(--sun-x); top: 60%; height: 95%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,246,226,0.95) 0%, rgba(255,214,150,0.55) 30%, rgba(255,170,100,0.18) 62%, rgba(255,150,80,0) 100%);
+  opacity: 0; animation: dhFlare 1.6s cubic-bezier(0.22,1,0.36,1) 1.85s both;
+}
+@keyframes dhFlare { 0% { opacity: 0; scale: 0.3; } 20% { opacity: 1; } 100% { opacity: 0; scale: 1.8; } }
+
+/* "Coding" the saguaro: the stripe fills from the ground up, the braces draw,
+   the chevrons type outward from the trunk. Paths use pathLength=1, so a dash
+   of 1 is the whole stroke. */
+.dh-code { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: dhDraw var(--t) cubic-bezier(0.65,0,0.35,1) var(--at) forwards; }
+.dh-code-stripe  { --t: 1s;    --at: 0.45s; }
+.dh-code-brace-l { --t: 0.45s; --at: 1.2s; }
+.dh-code-brace-r { --t: 0.45s; --at: 1.35s; }
+@keyframes dhDraw { to { stroke-dashoffset: 0; } }
+.dh-code-chev { transform-box: fill-box; animation: dhType 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+.dh-code-chev-l { transform-origin: 100% 50%; animation-delay: 1.5s; }
+.dh-code-chev-r { transform-origin: 0% 50%; animation-delay: 1.64s; }
+@keyframes dhType { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .dh-code { stroke-dashoffset: 0; animation: none; }
+  .dh-code-chev { animation: none; }
+  .dh-flare { display: none; }
+}
 
 /* Dusk stars, only where the sky has gone dark. */
 .dh-stars {

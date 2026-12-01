@@ -1,3 +1,5 @@
+'use client'
+import { useEffect, useRef } from 'react'
 import {
   BADGE_BRACE_LEFT, BADGE_BRACE_RIGHT, BADGE_CACTUS, BADGE_CHEVRONS, BADGE_FACETS, BADGE_MOUNTAINS,
   BRAND_ACCENT, BRAND_CREAM, BRAND_INK,
@@ -12,8 +14,13 @@ import {
  * Every layer is an SVG on one 4000 x 1000 artboard with the sun at (2000, 600),
  * stretched to the scene's height and centred on --sun-x, so the layers stay in
  * register at any size while each one can move on its own: they rise into place
- * on load and drift apart on scroll (CSS only, .dh-* in globals.css). Nothing
- * here is ever transparent on the first frame, and no layer needs JS to paint.
+ * on load and drift apart on scroll (CSS only, .dh-* in globals.css), and on
+ * desktop they shift with the pointer (the one bit of JS, below). No layer
+ * needs JS to paint.
+ *
+ * Opening: once the ground has risen, the saguaro is "coded": its stripe fills
+ * from the ground up, the braces draw, the chevrons type outward, then the
+ * sun flares and the embers start.
  *
  * Desktop: the scene fills the hero and the copy sits on its dark left side.
  * Narrower screens: the scene is a band across the top and the copy sits on
@@ -28,6 +35,8 @@ const BADGE_AT = 'translate(2000 600) scale(1.19) translate(-500 -530)'
 // The chevrons ride 50 badge units higher than in the badge so they clear the
 // bottom edge of the hero instead of being cut through.
 const CHEVRONS_AT = 'translate(0 -50)'
+// The badge's chevron path is two closed shapes, '<' then '>'.
+const [CHEVRON_LEFT, CHEVRON_RIGHT] = BADGE_CHEVRONS.split(/ (?=M)/)
 
 // Sunburst: the badge's seven wedges (15° wide, 12.5° apart), run out far
 // enough to cover the widest screen.
@@ -78,17 +87,64 @@ const SAGUAROS: { d: string; w: number; cls?: string }[] = [
 
 // Embers lifting off the ground around the saguaro: offset from the sun (in
 // hundredths of the scene height), size (px), duration and delay (s), drift.
+// They start once the opening has played (EMBERS_AFTER).
+const EMBERS_AFTER = 1.9
 const EMBERS: [number, number, number, number, number, number][] = [
   [-26, 6, 4, 11, 0, 3], [-17, 4, 3, 14, 3.2, -2], [-9, 8, 5, 12, 1.4, 4], [-3, 3, 3, 16, 5.6, -3],
   [6, 5, 4, 13, 2.3, 2], [13, 7, 3, 15, 7.1, -4], [21, 4, 5, 11.5, 0.8, 3], [29, 6, 3, 17, 4.4, -2],
   [-36, 9, 3, 18, 6.3, 2], [37, 9, 4, 14.5, 9.0, -3], [-21, 12, 3, 19, 10.4, 4], [17, 11, 3, 16.5, 12.2, -3],
 ]
 
+/**
+ * Desktop pointer parallax: each [data-depth] wrapper slides up to `depth` px
+ * against the pointer (nearest layers most), eased toward the target on
+ * animation frames, written straight to style.transform so React never
+ * re-renders. Off for touch, narrow screens, reduced motion, or when the hero
+ * is out of view.
+ */
+function usePointerParallax(ref: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const scene = ref.current
+    if (!scene) return
+    const enabled = window.matchMedia('(pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)')
+    const layers = Array.from(scene.querySelectorAll<HTMLElement>('[data-depth]')).map((el) => ({ el, depth: Number(el.dataset.depth) }))
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, inView = true
+
+    const tick = () => {
+      x += (tx - x) * 0.07
+      y += (ty - y) * 0.07
+      for (const { el, depth } of layers) el.style.transform = `translate3d(${(-x * depth).toFixed(2)}px, ${(-y * depth * 0.35).toFixed(2)}px, 0)`
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005 ? requestAnimationFrame(tick) : 0
+    }
+    const ease = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    const onMove = (e: PointerEvent) => {
+      if (!inView || !enabled.matches || e.pointerType !== 'mouse') return
+      tx = (e.clientX / window.innerWidth) * 2 - 1
+      ty = (e.clientY / window.innerHeight) * 2 - 1
+      ease()
+    }
+    const recentre = () => { tx = 0; ty = 0; ease() }
+    const io = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; if (!inView) recentre() })
+    io.observe(scene)
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', recentre)
+    return () => {
+      cancelAnimationFrame(raf)
+      io.disconnect()
+      window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', recentre)
+    }
+  }, [ref])
+}
+
 export default function DesertHero() {
+  const ref = useRef<HTMLDivElement>(null)
+  usePointerParallax(ref)
+
   return (
-    <div className="dh-scene" aria-hidden="true">
+    <div ref={ref} className="dh-scene" aria-hidden="true">
       {/* Sky and ground: the badge's light and red ray gradients, run out to dusk. */}
-      <div className="dh-plane dh-p-sky">
+      <div className="dh-plane dh-p-sky"><div className="dh-tilt" data-depth="6">
         <svg className="dh-layer dh-in-sky" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
           <defs>
             <radialGradient id="dh-sky" gradientUnits="userSpaceOnUse" cx="2000" cy="600" r="1680">
@@ -124,12 +180,16 @@ export default function DesertHero() {
         </svg>
         <div className="dh-stars" />
         <div className="dh-stars dh-stars-2" />
-      </div>
+      </div></div>
 
-      {/* The sun itself: a bloom on the horizon behind the saguaro. */}
-      <div className="dh-plane dh-p-glow"><div className="dh-glow" /></div>
+      {/* The sun itself: a bloom on the horizon behind the saguaro, and the
+          one-off flare when the opening finishes. */}
+      <div className="dh-plane dh-p-glow"><div className="dh-tilt" data-depth="6">
+        <div className="dh-glow" />
+        <div className="dh-flare" />
+      </div></div>
 
-      <div className="dh-plane dh-p-far">
+      <div className="dh-plane dh-p-far"><div className="dh-tilt" data-depth="12">
         <svg className="dh-layer dh-in-far" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
           <defs>
             <radialGradient id="dh-far" gradientUnits="userSpaceOnUse" cx="2000" cy="600" r="1500">
@@ -141,9 +201,9 @@ export default function DesertHero() {
           </defs>
           <path d={FAR} fill="url(#dh-far)" />
         </svg>
-      </div>
+      </div></div>
 
-      <div className="dh-plane dh-p-mid">
+      <div className="dh-plane dh-p-mid"><div className="dh-tilt" data-depth="20">
         <svg className="dh-layer dh-in-mid" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
           <defs>
             <radialGradient id="dh-mid" gradientUnits="userSpaceOnUse" cx="2000" cy="600" r="1400">
@@ -158,7 +218,7 @@ export default function DesertHero() {
             {SAGUAROS.map((s, i) => <path key={i} d={s.d} strokeWidth={s.w} className={s.cls} />)}
           </g>
         </svg>
-      </div>
+      </div></div>
 
       {/* Scrims darken the sky behind the nav and the copy; they sit under the
           foreground so the saguaro itself is never dimmed. */}
@@ -171,30 +231,41 @@ export default function DesertHero() {
 
       {/* Foreground: the badge's own ridge, chevrons and saguaro, at hero scale,
           with embers lifting off the ground behind the ridge. */}
-      <div className="dh-plane dh-p-front">
+      <div className="dh-plane dh-p-front"><div className="dh-tilt" data-depth="34">
         <div className="dh-embers">
           {EMBERS.map(([x, y, size, d, delay, dx], i) => (
-            <span key={i} className="dh-ember" style={{ left: `${x}cqh`, top: `${y}cqh`, '--s': `${size}px`, '--d': `${d}s`, '--dl': `${delay}s`, '--dx': `${dx}cqh` } as React.CSSProperties} />
+            <span key={i} className="dh-ember" style={{ left: `${x}cqh`, top: `${y}cqh`, '--s': `${size}px`, '--d': `${d}s`, '--dl': `${delay + EMBERS_AFTER}s`, '--dx': `${dx}cqh` } as React.CSSProperties} />
           ))}
         </div>
         <svg className="dh-layer dh-in-front" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
+          <defs>
+            {/* Soft backlight hugging the saguaro. Static, so it is blurred once
+                when the layer is drawn, never per frame. */}
+            <filter id="dh-halo" x="-45%" y="-20%" width="190%" height="140%">
+              <feGaussianBlur stdDeviation="26" />
+            </filter>
+          </defs>
           <path d={FRONT_LEFT} fill={BRAND_INK} />
           <path d={FRONT_RIGHT} fill={BRAND_INK} />
           <path d={FRONT_RIGHT_FACET} fill={BRAND_ACCENT} />
           <g transform={BADGE_AT}>
+            {/* Under the ridge, so the light shows against the sky, not the rock. */}
+            <path d={BADGE_CACTUS} fill="none" stroke="#FFD9A6" strokeWidth="120" strokeLinejoin="round" opacity="0.6" filter="url(#dh-halo)" />
             <path d={BADGE_MOUNTAINS} fill={BRAND_INK} />
             <path d={BADGE_FACETS} fill={BRAND_ACCENT} />
-            <path d={BADGE_CHEVRONS} fill={BRAND_ACCENT} transform={CHEVRONS_AT} />
-            <g className="dh-cactus">
-              <path d={BADGE_CACTUS} fill="none" stroke={BRAND_CREAM} strokeWidth="40" strokeLinejoin="round" />
-              <path d={BADGE_CACTUS} fill={BRAND_INK} />
-              <line x1="500" y1="243" x2="500" y2="1000" stroke="#FF7A3D" strokeWidth="22" strokeLinecap="round" />
-              <path d={BADGE_BRACE_LEFT} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
-              <path d={BADGE_BRACE_RIGHT} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
+            <g transform={CHEVRONS_AT}>
+              <path className="dh-code-chev dh-code-chev-l" d={CHEVRON_LEFT} fill={BRAND_ACCENT} />
+              <path className="dh-code-chev dh-code-chev-r" d={CHEVRON_RIGHT} fill={BRAND_ACCENT} />
             </g>
+            <path d={BADGE_CACTUS} fill="none" stroke={BRAND_CREAM} strokeWidth="40" strokeLinejoin="round" />
+            <path d={BADGE_CACTUS} fill={BRAND_INK} />
+            {/* Drawn from the ground up (starts below the hero's bottom edge). */}
+            <path className="dh-code dh-code-stripe" d="M500,900 V243" pathLength={1} stroke="#FF7A3D" strokeWidth="22" strokeLinecap="round" fill="none" />
+            <path className="dh-code dh-code-brace-l" d={BADGE_BRACE_LEFT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
+            <path className="dh-code dh-code-brace-r" d={BADGE_BRACE_RIGHT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
           </g>
         </svg>
-      </div>
+      </div></div>
 
       {/* Sets the scene down into the ground below it. */}
       <div className="dh-fade" />
