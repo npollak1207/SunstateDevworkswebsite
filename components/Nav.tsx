@@ -55,6 +55,7 @@ export default function Nav() {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const pathname = usePathname()
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const barRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const fn = () => {
@@ -64,7 +65,8 @@ export default function Nav() {
       // hero's foot (its last tenth), so it never turns light over the scene.
       // (No hero in the page yet, e.g. mid-navigation: leave it to pathname.)
       const hero = document.querySelector<HTMLElement>('[data-nav-over="dark"]')
-      setOverDark(hero ? yy + 74 < hero.offsetTop + hero.offsetHeight * 0.9 : true)
+      const barH = barRef.current?.offsetHeight ?? 74
+      setOverDark(hero ? yy + barH < hero.offsetTop + hero.offsetHeight * 0.9 : true)
       const docH = document.documentElement.scrollHeight - window.innerHeight
       setScrollPct(docH > 0 ? Math.min((yy / docH) * 100, 100) : 0)
     }
@@ -87,9 +89,15 @@ export default function Nav() {
   // showing through it), then paper glass for the rest of the page.
   const onHero = pathname === '/' && overDark
 
+  // Keep the browser's own color above the page (Chrome's address bar on
+  // Android) in step with the bar: dark over the home hero, paper elsewhere.
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onHero ? '#17140F' : '#F4F1EA')
+  }, [onHero, pathname])
+
   return (
     <>
-      <header className={onHero ? 'nv-on-hero' : undefined} style={{
+      <header ref={barRef} className={`nv-bar${onHero ? ' nv-on-hero' : ''}`} style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
         transition: 'background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease',
         background: scrolled ? (onHero ? 'rgba(23,20,15,0.86)' : 'rgba(244,241,234,0.82)') : 'transparent',
@@ -100,11 +108,11 @@ export default function Nav() {
         // top of the screen; the inner row is pushed below it.
         paddingTop: 'env(safe-area-inset-top, 0px)',
       }}>
-        <div style={{ maxWidth: 1320, margin: '0 auto', padding: '0 clamp(20px, 4vw, 44px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 74 }}>
+        <div className="nv-row" style={{ maxWidth: 1320, margin: '0 auto', padding: '0 clamp(20px, 4vw, 44px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
 
-          {/* Wordmark */}
+          {/* Wordmark (sized by .wm-link's font-size: 1em is the badge height) */}
           <Link href="/" className="wm-link" style={{ display: 'flex', alignItems: 'center', gap: 11, textDecoration: 'none', flexShrink: 0 }}>
-            <Logo height={42} tone={onHero ? 'light' : 'dark'} />
+            <Logo tone={onHero ? 'light' : 'dark'} />
           </Link>
 
           {/* Desktop nav */}
@@ -171,10 +179,13 @@ export default function Nav() {
           </nav>
 
           {/* Hamburger */}
-          <button onClick={() => setOpen(o => !o)} className="nv-burger" aria-label="Toggle menu" style={{ display: 'none', flexDirection: 'column', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: 8 }}>
-            <span style={{ display: 'block', width: 24, height: 2, background: 'var(--ink)', borderRadius: 2, transition: 'all 0.25s', transform: open ? 'rotate(45deg) translate(5px, 5px)' : 'none' }} />
-            <span style={{ display: 'block', width: 24, height: 2, background: 'var(--ink)', borderRadius: 2, transition: 'opacity 0.2s', opacity: open ? 0 : 1 }} />
-            <span style={{ display: 'block', width: 24, height: 2, background: 'var(--ink)', borderRadius: 2, transition: 'all 0.25s', transform: open ? 'rotate(-45deg) translate(5px, -5px)' : 'none' }} />
+          <button onClick={() => setOpen(o => !o)} className="nv-burger" aria-label="Open menu" aria-expanded={open} aria-controls="nv-drawer" style={{
+            display: 'none', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5,
+            width: 44, height: 44, marginRight: -4, background: 'transparent', border: '1px solid var(--line)', borderRadius: 3, cursor: 'pointer',
+          }}>
+            <span style={{ display: 'block', width: 18, height: 1.75, background: 'var(--ink)', borderRadius: 2 }} />
+            <span style={{ display: 'block', width: 18, height: 1.75, background: 'var(--ink)', borderRadius: 2 }} />
+            <span style={{ display: 'block', width: 18, height: 1.75, background: 'var(--ink)', borderRadius: 2 }} />
           </button>
         </div>
 
@@ -185,7 +196,7 @@ export default function Nav() {
       <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(23,20,15,0.35)', backdropFilter: 'blur(3px)', opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none', transition: 'opacity 0.3s' }} />
 
       {/* Mobile drawer */}
-      <div style={{
+      <div id="nv-drawer" inert={!open} style={{
         position: 'fixed', top: 0, right: 0, bottom: 0, zIndex: 201, width: 'min(340px, 90vw)',
         background: 'var(--paper)', borderLeft: '1px solid var(--line)', display: 'flex', flexDirection: 'column',
         transform: open ? 'translateX(0)' : 'translateX(100%)', transition: 'transform 0.34s cubic-bezier(0.22,1,0.36,1)',
@@ -239,6 +250,20 @@ export default function Nav() {
       <style>{`
         .nv-on-hero { --ink: #F4F1EA; --paper: #17140F; --muted: rgba(244,241,234,0.8); --line: rgba(244,241,234,0.14); }
         .nv-on-hero .nv-panel { --ink: #17140F; --paper: #F4F1EA; --muted: #6E685C; --line: rgba(23,20,15,0.12); }
+        .nv-row { height: 74px; }
+        .wm-link { font-size: 42px; }
+        .nv-burger { transition: border-color 0.2s, background 0.2s; }
+        .nv-burger:active { background: var(--line) !important; }
+        @media (max-width: 920px) {
+          /* Solid, never see-through: iOS Safari paints the strip behind the
+             status bar in the bar's own color, so a clear or glass bar lets the
+             page show above it. var(--paper) is the cream page color, or the
+             hero's dark ground under .nv-on-hero (which redefines it); the
+             !important beats the desktop glass set inline above. */
+          .nv-bar { background: var(--paper) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-bottom-color: var(--line) !important; }
+          .nv-row { height: 64px; }
+          .wm-link { font-size: 36px; }
+        }
         .wm-glyph { transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); }
         .wm-link:hover .wm-glyph { transform: translateY(-2px); }
         .nv-link { transition: color 0.2s ease; }

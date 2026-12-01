@@ -70,12 +70,16 @@ body {
   overflow-x: hidden;
 }
 
-/* Film-grain / paper texture — subtle tactile layer over the whole page */
+/* Film-grain / paper texture — subtle tactile layer over the whole page.
+   Kept just under the nav (z-index 100), not on top of everything: iOS Safari
+   fills the strip behind the status bar with the color of the fixed element at
+   the top edge, and this layer there would hide the bar from it, so the page
+   would show above the bar instead. */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  z-index: 99;
   pointer-events: none;
   opacity: 0.05;
   mix-blend-mode: multiply;
