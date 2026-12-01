@@ -24,7 +24,7 @@ export function GET() {
 
 - Everything is custom-built; clients own 100% of the code, design and data, with no lock-in.
 - Typical timelines: marketing sites in 3 to 5 weeks; larger web apps 6 to 10 weeks. Scope and timeline are agreed in writing before work starts.
-- New inquiries get a same-business-day reply and a free 30-minute discovery call.
+- New inquiries get a same-day response and a free 30-minute discovery call.
 
 ## Services
 

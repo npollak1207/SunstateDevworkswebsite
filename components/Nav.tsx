@@ -46,6 +46,10 @@ function NavLink({ href, label, active }: { href: string; label: string; active:
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
+  // Whether the bar is still over a dark hero (the home page's, marked
+  // data-nav-over="dark"). Starts true so the server render matches the top of
+  // the home page; other pages have no such hero and the check below clears it.
+  const [overDark, setOverDark] = useState(true)
   const [scrollPct, setScrollPct] = useState(0)
   const [open, setOpen] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
@@ -56,6 +60,11 @@ export default function Nav() {
     const fn = () => {
       const yy = window.scrollY
       setScrolled(yy > 24)
+      // Dark until the bar's bottom edge reaches the paper ridge along the
+      // hero's foot (its last tenth), so it never turns light over the scene.
+      // (No hero in the page yet, e.g. mid-navigation: leave it to pathname.)
+      const hero = document.querySelector<HTMLElement>('[data-nav-over="dark"]')
+      setOverDark(hero ? yy + 74 < hero.offsetTop + hero.offsetHeight * 0.9 : true)
       const docH = document.documentElement.scrollHeight - window.innerHeight
       setScrollPct(docH > 0 ? Math.min((yy / docH) * 100, 100) : 0)
     }
@@ -63,7 +72,7 @@ export default function Nav() {
     window.addEventListener('scroll', fn, { passive: true })
     window.addEventListener('resize', fn)
     return () => { window.removeEventListener('scroll', fn); window.removeEventListener('resize', fn) }
-  }, [])
+  }, [pathname])
 
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [open])
   useEffect(() => { setDropdownOpen(false); setOpen(false) }, [pathname])
@@ -72,16 +81,18 @@ export default function Nav() {
   const onLeave = () => { closeTimer.current = setTimeout(() => setDropdownOpen(false), 150) }
   const isActive = (href: string) => pathname === href
   const isSvc = pathname.startsWith('/services')
-  // At the top of the home page the bar floats over the hero's dusk sky, so it
-  // flips to cream until it picks up its paper background on scroll.
-  const onHero = pathname === '/' && !scrolled
+  // Over the home hero's dusk sky the bar's text and logo flip to cream. At the
+  // very top it is clear; once scrolled it is dark glass while still over the
+  // hero (a light bar there would be a bright stripe with the hero's cream copy
+  // showing through it), then paper glass for the rest of the page.
+  const onHero = pathname === '/' && overDark
 
   return (
     <>
       <header className={onHero ? 'nv-on-hero' : undefined} style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
         transition: 'background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease',
-        background: scrolled ? 'rgba(244,241,234,0.82)' : 'transparent',
+        background: scrolled ? (onHero ? 'rgba(23,20,15,0.86)' : 'rgba(244,241,234,0.82)') : 'transparent',
         backdropFilter: scrolled ? 'blur(18px) saturate(1.3)' : 'none',
         WebkitBackdropFilter: scrolled ? 'blur(18px) saturate(1.3)' : 'none',
         borderBottom: `1px solid ${scrolled ? 'var(--line)' : 'transparent'}`,

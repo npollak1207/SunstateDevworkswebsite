@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react'
 import {
   BADGE_BRACE_LEFT, BADGE_BRACE_RIGHT, BADGE_CACTUS, BADGE_CHEVRONS, BADGE_FACETS, BADGE_MOUNTAINS,
-  BRAND_ACCENT, BRAND_CREAM, BRAND_INK,
+  BRAND_ACCENT, BRAND_INK,
 } from '@/lib/brand'
 
 /**
@@ -22,9 +22,14 @@ import {
  * from the ground up, the braces draw, the chevrons type outward, then the
  * sun flares and the embers start.
  *
- * Desktop: the scene fills the hero and the copy sits on its dark left side.
- * Narrower screens: the scene is a band across the top and the copy sits on
- * the ground under it.
+ * The sun rim-lights the foreground skyline, and the far saguaros appear only
+ * where they fit whole on screen.
+ *
+ * Desktop (1024px and wider, landscape): the scene fills the hero and the copy
+ * sits on its dark left side;
+ * the saguaro is planted in the paper ridge along the hero's foot.
+ * Narrower or portrait screens: the scene is a band across the top and the copy sits on
+ * the ground under it; the saguaro is planted in a low mound.
  */
 
 const VIEWBOX = '0 0 4000 1000'
@@ -32,11 +37,21 @@ const VIEWBOX = '0 0 4000 1000'
 // The badge is drawn in a 1000-unit square with its horizon at y=530. Placed
 // here at 1.19x with that horizon on the hero's horizon (y=600).
 const BADGE_AT = 'translate(2000 600) scale(1.19) translate(-500 -530)'
+// The saguaro itself is drawn a size down from the badge's (0.87x, about the
+// point where its trunk leaves the bottom of the scene), with a thinner, warmer
+// outline: sunlit, and a step below the headline's white, so the scene carries
+// the headline instead of outshining it. --sun-x in globals.css allows for its
+// half-width (19cqh).
+const CACTUS_AT = 'translate(500 866) scale(0.87) translate(-500 -866)'
+const CACTUS_OUTLINE = '#F2E4CE'
 // The chevrons ride 50 badge units higher than in the badge so they clear the
 // bottom edge of the hero instead of being cut through.
 const CHEVRONS_AT = 'translate(0 -50)'
 // The badge's chevron path is two closed shapes, '<' then '>'.
 const [CHEVRON_LEFT, CHEVRON_RIGHT] = BADGE_CHEVRONS.split(/ (?=M)/)
+// The badge's facets: a small one on the left foothill, then the two peaks'.
+// The small one is hidden where it would sit under the stats (globals.css).
+const [FACET_SMALL, FACET_LEFT, FACET_RIGHT] = BADGE_FACETS.split(/ (?=M)/)
 
 // Sunburst: the badge's seven wedges (15° wide, 12.5° apart), run out far
 // enough to cover the widest screen.
@@ -55,28 +70,44 @@ const FAR = poly(`0,604 0,582 120,570 180,556 300,556 340,572 470,576 520,564 64
   2380,604 2420,592 2520,586 2600,572 2680,560 2800,560 2850,574 2960,580 3040,566 3160,564 3220,552 3340,552
   3380,570 3500,578 3600,566 3700,560 3800,572 3900,566 4000,574 4000,604`) + ' Z'
 
-// Mid range: a jagged crown on the left, a lower shoulder on the right, and a
-// dip behind the saguaro so the lit ground shows around its base.
-const MID = poly(`0,1000 0,540 200,520 380,550 520,526 640,560 760,532 840,508 900,522 960,490 1010,506 1060,480
-  1120,500 1170,488 1230,522 1290,516 1350,550 1420,560 1500,592 1580,640 1660,700 1760,760
-  2240,760 2330,700 2400,640 2450,590 2510,560 2560,572 2640,548 2720,564 2800,540 2900,558 3000,534
-  3150,564 3300,544 3500,570 3700,550 3850,572 4000,558 4000,1000`) + ' Z'
+// The ranges below are drawn in the badge's own manner: a few big peaks on
+// long straight slopes, with the odd flat notch on a shoulder, rather than
+// many small teeth.
+
+// Mid range: a crown of peaks on the left, a lower shoulder on the right, and a
+// dip behind the saguaro so the lit ground shows around its base. The far
+// saguaros stand on its skyline (2384 and 2700 on the right).
+const MID = poly(`0,1000 0,548 120,520 210,546 236,542 380,456 470,520 500,514 600,562 700,520 820,470 880,500
+  904,496 1000,546 1060,528 1180,450 1270,520 1300,516 1400,566 1500,592 1580,640 1660,700 1760,760
+  2240,760 2330,700 2400,640 2450,590 2510,560 2560,572 2640,548 2720,564 2760,556 2860,486 2920,520 2946,516
+  3070,580 3190,548 3320,476 3390,516 3416,512 3540,570 3680,540 3800,496 3880,528 4000,520 4000,1000`) + ' Z'
 
 // Front ridge, continued out from both edges of the badge's own ridge (which
-// spans x 1405-2595 at this scale) in the same sharp, broken style.
-const FRONT_LEFT = poly(`1420,1000 1420,816.6 1405,816.6 1340,792 1290,804 1236,758 1188,782 1150,770 1090,812
-  1030,790 968,826 900,776 846,800 790,762 730,804 660,786 600,822 520,798 450,830 380,806 300,840 220,812
-  140,846 60,826 0,840 0,1000`) + ' Z'
-const FRONT_RIGHT = poly(`2580,1000 2580,701.2 2595,701.2 2640,730 2700,700 2752,662 2800,690 2846,676 2900,722
-  2960,706 3030,748 3100,726 3180,764 3260,740 3340,778 3420,752 3520,790 3620,766 3720,800 3840,778 4000,804
+// spans x 1405-2595 at this scale), meeting it on its own skyline.
+const FRONT_LEFT = poly(`1420,1000 1420,812.2 1405,816.6 1330,846 1190,748 1160,770 1136,768 1040,850 980,834
+  950,842 820,738 740,808 700,794 660,812 520,760 480,786 456,784 360,856 220,790 120,846 60,834 0,852 0,1000`) + ' Z'
+const FRONT_RIGHT = poly(`2580,1000 2580,709.3 2595,701.2 2668,756 2700,742 2722,744 2830,640 2930,734 2962,722
+  2990,728 3080,790 3200,700 3290,770 3320,762 3350,766 3480,690 3570,760 3700,800 3820,736 3900,780 4000,770
   4000,1000`) + ' Z'
-// One lightning facet, in the badge's manner, on the right ridge's tallest peak.
-const FRONT_RIGHT_FACET = poly('2749.5,692.8 2771.2,779.5 2737.8,767.8 2795.3,872 2674.5,786.1') + ' Z'
+// One lightning facet on the right ridge's tallest peak: the badge's own right
+// facet, drawn a size down.
+const FRONT_RIGHT_FACET = poly('2827,677 2853,781 2813,767 2882,892 2737,789') + ' Z'
+
+// Narrow screens: a low mound of ground the saguaro's trunk is planted in, so
+// it ends on a rounded crest instead of being cut flat by the scene's bottom
+// edge right above the copy. Just wider than the trunk, clear of the chevrons;
+// it runs past the bottom edge so no sliver of trunk shows under it. Its crest
+// catches the light like the ridges' rims.
+const MOUND_CREST = 'M1870,1010 C1890,985 1930,957 2000,953 C2070,957 2110,985 2130,1010'
+const MOUND = MOUND_CREST + ' Z'
 
 // The page's own paper, rising into the bottom of the hero as the nearest
 // ridge: peaks to either side and a low saddle under the saguaro, so the
 // chevrons by its trunk stay whole.
-const RIDGE = 'M0,1000 L0,955 L120,938.5 L210,949 L330,922 L420,935.5 L520,910 L600,926.5 L700,904 L790,920.5 L880,899.5 L960,917.5 L1050,907 L1130,928 L1220,913 L1320,934 L1420,947.5 L1520,968.5 L1610,982 L1680,991 L2320,991 L2390,980.5 L2470,962.5 L2560,944.5 L2650,955 L2740,931 L2830,944.5 L2930,922 L3020,935.5 L3120,917.5 L3210,931 L3320,911.5 L3420,928 L3540,914.5 L3660,932.5 L3780,920.5 L3900,937 L4000,928 L4000,1000 Z'
+const RIDGE = poly(`0,1000 0,962 64,950 150,886 196,916 224,912 292,958 368,946 456,884 494,906 520,902 606,966
+  690,952 792,892 866,948 936,936 1044,896 1080,914 1106,910 1204,964 1302,950 1384,916 1446,956 1560,984
+  1680,997 2320,997 2430,984 2528,944 2566,956 2664,892 2706,914 2732,910 2830,962 2910,948 3016,890 3064,914
+  3166,958 3290,920 3404,962 3528,928 3650,966 3786,924 3904,958 4000,944 4000,1000`) + ' Z'
 
 // A distant saguaro silhouette, base at (x, y), h units tall.
 function farSaguaro(x: number, y: number, h: number) {
@@ -84,10 +115,12 @@ function farSaguaro(x: number, y: number, h: number) {
   const P = (dx: number, dy: number) => `${(x + dx * s).toFixed(1)},${(y + dy * s).toFixed(1)}`
   return `M${P(0, 0)} L${P(0, -100)} M${P(0, -38)} L${P(-20, -38)} Q${P(-28, -38)} ${P(-28, -46)} L${P(-28, -70)} M${P(0, -50)} L${P(18, -50)} Q${P(26, -50)} ${P(26, -58)} L${P(26, -82)}`
 }
-const SAGUAROS: { d: string; w: number; cls?: string }[] = [
-  { d: farSaguaro(1640, 682, 74), w: 12, cls: 'dh-sag-left' },
-  { d: farSaguaro(2384, 664, 84), w: 13 },
-  { d: farSaguaro(2700, 562, 46), w: 8 },
+// Each is shown only where it fits whole on screen (the .dh-sag-* rules in
+// globals.css), so none is ever cut through by the edge.
+const SAGUAROS: { d: string; w: number; cls: string }[] = [
+  { d: farSaguaro(1640, 682, 74), w: 12, cls: 'dh-sag dh-sag-a' },
+  { d: farSaguaro(2384, 664, 84), w: 13, cls: 'dh-sag dh-sag-b' },
+  { d: farSaguaro(2700, 562, 46), w: 8, cls: 'dh-sag dh-sag-c' },
 ]
 
 // Embers lifting off the ground around the saguaro: offset from the sun (in
@@ -111,7 +144,7 @@ function usePointerParallax(ref: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const scene = ref.current
     if (!scene) return
-    const enabled = window.matchMedia('(pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)')
+    const enabled = window.matchMedia('(pointer: fine) and (min-width: 1024px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)')
     const layers = Array.from(scene.querySelectorAll<HTMLElement>('[data-depth]')).map((el) => ({ el, depth: Number(el.dataset.depth) }))
     let tx = 0, ty = 0, x = 0, y = 0, raf = 0, inView = true
 
@@ -231,9 +264,38 @@ export default function DesertHero() {
       <div className="dh-scrim-top" />
       <div className="dh-scrim-side" />
 
+      {/* Rim light: the sun catching the foreground skyline, brightest nearest
+          it. A stroke along the front ridges' own outlines, one plane under
+          them (same depth, so it moves with them), so only its outer half
+          shows, as a lit edge. It lets the ridges read where they are ink on
+          dusk; on desktop it is kept out from behind the copy (globals.css). */}
+      <div className="dh-plane dh-p-rim"><div className="dh-tilt" data-depth="34">
+        <svg className="dh-layer dh-in-front" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
+          <defs>
+            <radialGradient id="dh-rim" gradientUnits="userSpaceOnUse" cx="2000" cy="600" r="1500">
+              <stop offset="0" stopColor="#FFE7BC" />
+              <stop offset="0.18" stopColor="#FFB36B" />
+              <stop offset="0.32" stopColor="#F2652C" />
+              <stop offset="0.5" stopColor="#A8361A" />
+              <stop offset="0.72" stopColor="#6A2211" />
+              <stop offset="1" stopColor="#3A160C" />
+            </radialGradient>
+          </defs>
+          <g fill="none" stroke="url(#dh-rim)" strokeWidth="6" strokeLinejoin="miter" strokeMiterlimit="4">
+            <path d={FRONT_LEFT} />
+            <path d={FRONT_RIGHT} />
+            <path d={BADGE_MOUNTAINS} transform={BADGE_AT} strokeWidth={6 / 1.19} />
+          </g>
+        </svg>
+      </div></div>
+
       {/* Dusk falls over the sky and ranges as the page scrolls; the saguaro in
           front stays crisp, so it reads as a stronger silhouette. */}
       <div className="dh-dusk" />
+
+      {/* Sets the far planes down into the ground below them. Under the
+          foreground, so the saguaro and chevrons stay crisp to the edge. */}
+      <div className="dh-fade" />
 
       {/* Foreground: the badge's own ridge, chevrons and saguaro, at hero scale,
           with embers lifting off the ground behind the ridge. */}
@@ -256,25 +318,29 @@ export default function DesertHero() {
           <path d={FRONT_RIGHT_FACET} fill={BRAND_ACCENT} />
           <g transform={BADGE_AT}>
             {/* Under the ridge, so the light shows against the sky, not the rock. */}
-            <path d={BADGE_CACTUS} fill="none" stroke="#FFD9A6" strokeWidth="120" strokeLinejoin="round" opacity="0.6" filter="url(#dh-halo)" />
+            <path d={BADGE_CACTUS} transform={CACTUS_AT} fill="none" stroke="#FFD9A6" strokeWidth="120" strokeLinejoin="round" opacity="0.6" filter="url(#dh-halo)" />
             <path d={BADGE_MOUNTAINS} fill={BRAND_INK} />
-            <path d={BADGE_FACETS} fill={BRAND_ACCENT} />
+            <path className="dh-facet-small" d={FACET_SMALL} fill={BRAND_ACCENT} />
+            <path d={`${FACET_LEFT} ${FACET_RIGHT}`} fill={BRAND_ACCENT} />
             <g transform={CHEVRONS_AT}>
               <path className="dh-code-chev dh-code-chev-l" d={CHEVRON_LEFT} fill={BRAND_ACCENT} />
               <path className="dh-code-chev dh-code-chev-r" d={CHEVRON_RIGHT} fill={BRAND_ACCENT} />
             </g>
-            <path d={BADGE_CACTUS} fill="none" stroke={BRAND_CREAM} strokeWidth="40" strokeLinejoin="round" />
-            <path d={BADGE_CACTUS} fill={BRAND_INK} />
-            {/* Drawn from the ground up (starts below the hero's bottom edge). */}
-            <path className="dh-code dh-code-stripe" d="M500,900 V243" pathLength={1} stroke="#FF7A3D" strokeWidth="22" strokeLinecap="round" fill="none" />
-            <path className="dh-code dh-code-brace-l" d={BADGE_BRACE_LEFT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
-            <path className="dh-code dh-code-brace-r" d={BADGE_BRACE_RIGHT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
+            <g transform={CACTUS_AT}>
+              <path d={BADGE_CACTUS} fill="none" stroke={CACTUS_OUTLINE} strokeWidth="32" strokeLinejoin="round" />
+              <path d={BADGE_CACTUS} fill={BRAND_INK} />
+              {/* Drawn from the ground up (starts below the hero's bottom edge). */}
+              <path className="dh-code dh-code-stripe" d="M500,900 V243" pathLength={1} stroke="#FF7A3D" strokeWidth="22" strokeLinecap="round" fill="none" />
+              <path className="dh-code dh-code-brace-l" d={BADGE_BRACE_LEFT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
+              <path className="dh-code dh-code-brace-r" d={BADGE_BRACE_RIGHT} pathLength={1} fill="none" stroke="#FF7A3D" strokeWidth="20" strokeMiterlimit="6" />
+            </g>
+          </g>
+          <g className="dh-mound">
+            <path d={MOUND} fill={BRAND_INK} />
+            <path d={MOUND_CREST} fill="none" stroke="url(#dh-rim)" strokeWidth="5" opacity="0.8" />
           </g>
         </svg>
       </div></div>
-
-      {/* Sets the scene down into the ground below it. */}
-      <div className="dh-fade" />
     </div>
 
     {/* The next section's paper, cut as a foreground ridge. Outside the scene so

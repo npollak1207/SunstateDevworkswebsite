@@ -127,7 +127,7 @@ export function CTASection({
         </Reveal>
         <Reveal delay={0.2}>
           <div style={{ display: 'flex', gap: 'clamp(18px, 4vw, 40px)', justifyContent: 'center', flexWrap: 'wrap', fontFamily: 'var(--font-mono)', fontSize: 11.5, letterSpacing: '0.04em', color: 'var(--faint)' }}>
-            <span>◐ ~1 business-day reply</span>
+            <span>◐ Same-day response</span>
             <span>◐ Written scope up front</span>
             <span>◐ 100% code ownership</span>
           </div>

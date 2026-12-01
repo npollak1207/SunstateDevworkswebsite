@@ -9,11 +9,14 @@ import { getProject, type Project } from '@/lib/projects'
 
 /* ────────────────────────────── content ────────────────────────────── */
 
-const stats = [
+// The rating links to the reviews it is the average of. Code ownership is a
+// promise, not a number, and the subhead already makes it, so the fourth stat
+// is the response time (same day, as the contact page and closing CTA say).
+const stats: { n: string; l: string; href?: string }[] = [
   { n: '50+', l: 'Products shipped' },
-  { n: '4.9★', l: 'Client rating' },
+  { n: '4.9★', l: 'Client rating', href: '#reviews' },
   { n: '<1.2s', l: 'Avg load time' },
-  { n: '100%', l: 'Code ownership' },
+  { n: 'Same day', l: 'Response' },
 ]
 
 // Featured on the homepage, in the same card format as /works.
@@ -88,6 +91,18 @@ const Arrow = ({ s = 16 }: { s?: number }) => (
 )
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/* In-page link to a section further down. The sections in between skip
+   rendering until they near the viewport (.cv), so until then their heights are
+   estimates and a plain anchor jump lands far off target. Render them first,
+   then scroll, so the position is exact. */
+function scrollToSection(e: React.MouseEvent<HTMLAnchorElement>) {
+  const target = document.getElementById(e.currentTarget.hash.slice(1))
+  if (!target) return
+  e.preventDefault()
+  document.querySelectorAll<HTMLElement>('.cv').forEach((el) => { el.style.contentVisibility = 'visible' })
+  target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+}
 
 /* Magnetic wrapper — child drifts slightly toward the cursor. No-op under reduced motion.
    Writes the transform straight to the DOM so mouse moves never re-render React. */
@@ -254,12 +269,12 @@ export default function HomePage() {
       {/* ═══════════════════════ HERO (owns the first screen) ═══════════════════════ */}
       {/* The logo's sunburst opened out into a panorama (components/DesertHero.tsx).
           Layout and the on-dark color swap live in globals.css under .hero. */}
-      <section className="hero">
+      <section className="hero" data-nav-over="dark">
         <DesertHero />
 
         {/* Everything is on screen from the first frame. The only entrance is one
-            short settle of the whole block (transform only, never transparent) plus
-            the underline draw, so nothing pops in late or shifts once it has landed. */}
+            short settle of the whole block (transform only, never transparent), so
+            nothing pops in late or shifts once it has landed. */}
         <div className="hero-copy in-slide" style={{ '--in-y': '14px', '--in-t': '0.7s' } as React.CSSProperties}>
           <div className="hero-col">
           {/* The horizon caption carries the page's H1 so the heading names the
@@ -280,10 +295,9 @@ export default function HomePage() {
               The studio behind
             </span>
             <span className="hl-line">
-                brands that <span style={{ position: 'relative', display: 'inline-block' }}>
-                  <span className="serif-em" style={{ color: 'var(--accent)' }}>outshine.</span>
-                  <span aria-hidden="true" className="in-underline" style={{ position: 'absolute', left: 0, right: '0.16em', bottom: '0.05em', height: 3, borderRadius: 2, background: 'var(--accent)' }} />
-                </span>
+                {/* Italic and the accent are emphasis enough; the soft glow is the
+                    hero's sun catching the word, not an underline that reads as a link. */}
+                brands that <span className="serif-em" style={{ color: 'var(--accent)', textShadow: '0 0 0.45em rgba(255,122,61,0.38)' }}>outshine.</span>
             </span>
           </p>
 
@@ -296,22 +310,33 @@ export default function HomePage() {
           <div
             className="hero-cta" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 'clamp(26px, 4.4vh, 52px)' } as React.CSSProperties}
           >
-            <Magnetic><Link href="/contact" className="btn btn-primary">Start a Project <span className="btn-arrow"><Arrow s={15} /></span></Link></Magnetic>
+            {/* The nav already says "Start a Project"; the hero's ask is the smaller,
+                specific first step (the free discovery call the contact page offers).
+                "Get", not "Book": /contact is a form, not a booking calendar. */}
+            <Magnetic><Link href="/contact" className="btn btn-primary">Get a free 30-min call <span className="btn-arrow"><Arrow s={15} /></span></Link></Magnetic>
             <Link href="/works" className="btn btn-ghost">See Our Work</Link>
           </div>
 
           <div
             className="hero-stats" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 3vw, 34px)', flexWrap: 'wrap' } as React.CSSProperties}
           >
-            {stats.map((s, i) => (
-              <div key={s.l} style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 3vw, 34px)' }}>
-                {i > 0 && <span style={{ width: 1, height: 26, background: 'var(--line-2)' }} className="hide-mobile" />}
-                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 20, color: 'var(--ink)', lineHeight: 1 }}>{s.n}</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--faint)', marginTop: 5 }}>{s.l}</span>
-                </span>
-              </div>
-            ))}
+            {stats.map((s, i) => {
+              const body = (
+                <>
+                  <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(22px, 2vw, 26px)', letterSpacing: '-0.01em', color: 'var(--ink)', lineHeight: 1 }}>{s.n}</span>
+                  <span className="hero-stat-l" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--faint)', marginTop: 7, whiteSpace: 'nowrap' }}>{s.l}</span>
+                </>
+              )
+              const cell = { display: 'flex', flexDirection: 'column', alignItems: 'center' } as const
+              return (
+                <div key={s.l} style={{ display: 'flex', alignItems: 'center', gap: 'clamp(16px, 3vw, 34px)' }}>
+                  {i > 0 && <span style={{ width: 1, height: 32, background: 'var(--line-2)' }} className="hide-mobile" />}
+                  {s.href
+                    ? <a href={s.href} onClick={scrollToSection} className="hero-stat-link" style={{ ...cell, textDecoration: 'none' }}>{body}</a>
+                    : <span style={cell}>{body}</span>}
+                </div>
+              )
+            })}
           </div>
           </div>
         </div>
@@ -470,7 +495,8 @@ export default function HomePage() {
       </section>
 
       {/* ═══════════════════════ TESTIMONIALS ═══════════════════════ */}
-      <section className="cv" style={{ padding: 'clamp(88px, 12vh, 150px) clamp(20px, 5vw, 44px)', background: 'linear-gradient(90deg, rgba(23,20,15,0.045) 1px, transparent 1px) 0 0 / 88px 100%' }}>
+      {/* #reviews: the hero's rating links here. */}
+      <section id="reviews" className="cv" style={{ scrollMarginTop: 74, padding: 'clamp(88px, 12vh, 150px) clamp(20px, 5vw, 44px)', background: 'linear-gradient(90deg, rgba(23,20,15,0.045) 1px, transparent 1px) 0 0 / 88px 100%' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto' }}>
           <Reveal><SectionLabel index="04">Word of mouth</SectionLabel></Reveal>
           <Reveal delay={0.05}>
@@ -580,7 +606,7 @@ export default function HomePage() {
           </Reveal>
           <Reveal delay={0.2}>
             <div style={{ display: 'flex', gap: 'clamp(18px, 4vw, 40px)', justifyContent: 'center', flexWrap: 'wrap', fontFamily: 'var(--font-mono)', fontSize: 11.5, letterSpacing: '0.04em', color: 'var(--on-dark-muted)' }}>
-              <span>◐ ~1 business-day reply</span>
+              <span>◐ Same-day response</span>
               <span>◐ Written scope up front</span>
               <span>◐ 100% code ownership</span>
             </div>
@@ -589,6 +615,10 @@ export default function HomePage() {
       </section>
 
       <style>{`
+        /* Hero rating stat: links to the reviews it averages */
+        .hero-stat-link .hero-stat-l { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat; padding-bottom: 2px; transition: background-size 0.3s cubic-bezier(0.22,1,0.36,1), color 0.2s; }
+        .hero-stat-link:hover .hero-stat-l, .hero-stat-link:focus-visible .hero-stat-l { background-size: 100% 1px; color: var(--ink) !important; }
+        .hero-stat-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 2px; }
         /* ── Mobile hero tuning ── */
         @media (max-width: 600px) {
           /* full-width, thumb-friendly CTAs stacked in reading order */

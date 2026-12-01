@@ -139,8 +139,6 @@ body::after {
    so a late font swap can never re-wrap the headline and shove the hero around. */
 .hl-line { display: block; }
 @media (min-width: 381px) { .hl-line { white-space: nowrap; } }
-.in-underline { transform-origin: left center; animation: inUnderline 0.8s cubic-bezier(0.22,1,0.36,1) 0.45s both; }
-@keyframes inUnderline { from { transform: scaleX(0); } }
 
 /* Skip layout/paint for below-the-fold sections until they near the viewport. */
 .cv { content-visibility: auto; contain-intrinsic-size: auto 900px; }
@@ -193,8 +191,10 @@ body::after {
 .idx-row:hover .idx-title { color: var(--accent-deep); }
 
 /* ── Home hero (app/page.tsx + components/DesertHero.tsx) ──────────────────────
-   Dark ground, the scene as a band on top; from 1024px the scene fills the hero
-   and the copy sits on its dark left side. The hero redefines the ink/paper
+   Dark ground, the scene as a band on top; from 1024px wide in landscape the
+   scene fills the hero and the copy sits on its dark left side. Portrait
+   screens that wide (iPad Pro) keep the stacked layout: the side-by-side one
+   would crop the saguaro off their right edge. The hero redefines the ink/paper
    tokens so the copy, clock and buttons inside it flip to their on-dark colors. */
 .hero {
   position: relative; overflow: hidden; display: flex; flex-direction: column; isolation: isolate;
@@ -216,7 +216,7 @@ body::after {
 .hero-sub { margin-inline: auto; }
 .hero-clock { display: inline-flex; }
 .hero-title { font-size: clamp(37px, 8.2vw, 76px); }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape) {
   .hero { min-height: 100svh; justify-content: center; }
   .hero-copy { padding-top: calc(112px + env(safe-area-inset-top, 0px)); padding-bottom: clamp(48px, 9vh, 104px); text-align: left; }
   .hero-col { margin: 0; max-width: min(47vw, 660px); }
@@ -225,31 +225,65 @@ body::after {
   .hero-title { font-size: clamp(52px, 5.3vw, 80px); }  /* the longest line is ~8.3em: fits the 660px column */
   .hero-stats { flex-wrap: nowrap !important; gap: clamp(14px, 2.2vw - 6px, 34px) !important; }
   .hero-stats > div { gap: clamp(14px, 2.2vw - 6px, 34px) !important; }
-  .dh-sag-left { display: none; }
 }
 /* Small laptops / iPad landscape: the column is too narrow for the live clock. */
-@media (min-width: 1024px) and (max-width: 1279px) { .hero-clock { display: none; } }
+@media (min-width: 1024px) and (orientation: landscape) and (max-width: 1279px) { .hero-clock { display: none; } }
 
 /* The scene. Every layer shares one 4000x1000 artboard with the sun at
    (2000, 600): stretched to the scene's height and centred on --sun-x, so all
    the layers stay in register. The scene is a size container, so embers can be
    placed in cqh (1cqh = 10 artboard units). */
 .dh-scene { position: relative; height: clamp(300px, 50svh, 560px); overflow: hidden; container-type: size; --sun-x: 50%; pointer-events: none; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape) {
   /* The sun sits right of the copy: about three quarters across the content
-     width, but never closer than 70px plus the saguaro's half-width (22cqh)
+     width, but never closer than 70px plus the saguaro's half-width (19cqh)
      to the copy column's right edge (mirrors .hero-copy / .hero-col below). */
   .dh-scene, .hero-ridge {
-    --sun-x: max(50cqw + 0.26 * min(100cqw, 1320px), (100cqw - min(100cqw, 1320px)) / 2 + 44px + min(47cqw, 660px) + 70px + 22cqh);
+    --sun-x: max(50cqw + 0.26 * min(100cqw, 1320px), (100cqw - min(100cqw, 1320px)) / 2 + 44px + min(47cqw, 660px) + 70px + 19cqh);
   }
-  .dh-scene { position: absolute; inset: 0; height: auto; }
+  /* The copy column's left and right edges (as .hero-copy / .hero-col lay it
+     out), for the scrim and the rim light's mask. */
+  .dh-scene {
+    position: absolute; inset: 0; height: auto;
+    --copy-l: calc((100cqw - min(100cqw, 1320px)) / 2 + 44px);
+    --copy-r: calc(var(--copy-l) + min(47cqw, 660px));
+  }
+}
+/* Small laptops / iPad landscape: the copy column takes nearly half the width,
+   so the sun moves a little further right to give the saguaro room, and the
+   badge's small foothill facet (which would sit right under the stats) goes. */
+@media (min-width: 1024px) and (orientation: landscape) and (max-width: 1279.98px) {
+  .dh-scene, .hero-ridge { --sun-x: max(79cqw, 44px + 47cqw + 70px + 19cqh); }
+  .dh-facet-small { display: none; }
+  /* and the stats tighten up to keep clear of the left peak's facet */
+  .hero-stats, .hero-stats > div { gap: 13px !important; }
+  .hero-stat-l { font-size: 10px !important; letter-spacing: 0.05em !important; }
+}
+
+/* Far saguaros: each is shown only where it fits whole inside the scene, never
+   cut through by the screen edge (allowing for the pointer parallax). Its
+   offset from the sun scales with the scene's height while the room beside the
+   sun scales with its width, so whether it fits comes down to the scene's
+   aspect ratio; the thresholds follow from --sun-x and each one's reach. */
+.dh-sag { display: none; }
+/* The mound the saguaro is planted in on narrow screens, where the scene ends
+   above the copy (on desktop the paper ridge is the ground). */
+@media (min-width: 1024px) and (orientation: landscape) { .dh-mound { display: none; } }
+@media (max-width: 1023.98px), (orientation: portrait) {
+  @container (aspect-ratio >= 0.84) { .dh-sag-a { display: inline; } }
+  @container (aspect-ratio >= 0.88) { .dh-sag-b { display: inline; } }
+  @container (aspect-ratio >= 1.49) { .dh-sag-c { display: inline; } }
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  @container (width >= 1600px) and (aspect-ratio >= 1.55) { .dh-sag-b { display: inline; } }
+  @container (width >= 2120px) and (aspect-ratio >= 2.2) { .dh-sag-c { display: inline; } }
 }
 .dh-plane { position: absolute; inset: 0; overflow: hidden; contain: paint; }  /* bounds each moving layer to the scene */
 /* Pointer-parallax wrapper inside each plane (DesertHero's usePointerParallax
    writes its transform). Its own layer only where it can move, so a nudge
    never repaints the art. */
 .dh-tilt { position: absolute; inset: 0; }
-@media (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) { .dh-tilt { will-change: transform; } }
+@media (pointer: fine) and (min-width: 1024px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) { .dh-tilt { will-change: transform; } }
 .dh-layer { position: absolute; bottom: 0; left: var(--sun-x); height: 100%; width: auto; max-width: none; aspect-ratio: 4 / 1; translate: -50% 0; display: block; }
 
 .dh-glow {
@@ -322,15 +356,40 @@ body::after {
 .hero-ridge { position: absolute; inset: auto 0 0 0; height: clamp(26px, 9vw, 44px); z-index: 3; pointer-events: none; fill: var(--paper-2); }
 .hero-ridge-wide { display: none; }
 .hero-ridge-narrow { display: block; width: 100%; height: 100%; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape) {
   .hero-ridge { inset: 0; height: auto; container-type: size; }
   .hero-ridge-wide { display: block; }
   .hero-ridge-narrow { display: none; }
 }
 .dh-fade { position: absolute; inset: auto 0 0 0; height: 24%; background: linear-gradient(180deg, rgba(23,20,15,0), #17140F); }
-@media (min-width: 1024px) {
-  .dh-scrim-side { display: block; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,20,15,0.95) 0%, rgba(23,20,15,0.9) 30%, rgba(23,20,15,0.72) 45%, rgba(23,20,15,0.3) 54%, rgba(23,20,15,0) 61%); }
+@media (min-width: 1024px) and (orientation: landscape) {
+  /* Darkens the sky behind the copy, measured from the copy column and the
+     saguaro's left edge, so it is as dark behind the text and clear of the
+     saguaro at every width, and always fades over at least ~170px (where the
+     saguaro sits close to the copy, a steeper fade shows as a hard edge). It lightens in a wide left margin and above and
+     below the copy, so the sunburst and the ranges still read there instead of
+     a flat void. */
+  .dh-scrim-side {
+    display: block; position: absolute; inset: 0;
+    background: linear-gradient(90deg,
+      rgba(23,20,15,0.55) calc(var(--copy-l) - 300px),
+      rgba(23,20,15,0.92) calc(var(--copy-l) - 40px),
+      rgba(23,20,15,0.88) calc(var(--copy-r) - 160px),
+      rgba(23,20,15,0.72) min(var(--copy-r) - 20px, var(--sun-x) - 19cqh - 170px),
+      rgba(23,20,15,0.3) calc(var(--sun-x) - 19cqh - 70px),
+      rgba(23,20,15,0) calc(var(--sun-x) - 19cqh - 10px));
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.5) calc(50% - 440px), #000 calc(50% - 270px), #000 calc(50% + 270px), rgba(0,0,0,0.35) calc(50% + 400px));
+            mask-image: linear-gradient(180deg, rgba(0,0,0,0.5) calc(50% - 440px), #000 calc(50% - 270px), #000 calc(50% + 270px), rgba(0,0,0,0.35) calc(50% + 400px));
+  }
   .dh-fade { height: 9%; }
+  /* The rim light stays out of the copy's band: it shows from just short of
+     the saguaro rightwards, and in a wide left margin, where the ridges sit
+     well clear of the copy. (Shown below the copy instead, the ridges' dips
+     peek out under the stats as stray lit fragments.) */
+  .dh-p-rim {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--copy-l) - 320px), transparent calc(var(--copy-l) - 200px), transparent calc(var(--sun-x) - 19cqh - 150px), #000 calc(var(--sun-x) - 19cqh - 50px));
+            mask-image: linear-gradient(90deg, #000 calc(var(--copy-l) - 320px), transparent calc(var(--copy-l) - 200px), transparent calc(var(--sun-x) - 19cqh - 150px), #000 calc(var(--sun-x) - 19cqh - 50px));
+  }
 }
 
 /* Entrance: everything is painted on the first frame; the layers only rise
@@ -347,14 +406,14 @@ body::after {
    they are unsupported the scene just stays put. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .dh-p-sky, .dh-p-glow, .dh-p-far, .dh-p-mid, .dh-p-front, .dh-dusk {
+    .dh-p-sky, .dh-p-glow, .dh-p-far, .dh-p-mid, .dh-p-rim, .dh-p-front, .dh-dusk {
       animation: linear both; animation-timeline: scroll(root block); animation-range: 0 100vh;
     }
     .dh-p-sky   { animation-name: dhParSky; }
     .dh-p-glow  { animation-name: dhSunset; }
     .dh-p-far   { animation-name: dhParFar; }
     .dh-p-mid   { animation-name: dhParMid; }
-    .dh-p-front { animation-name: dhParFront; }
+    .dh-p-rim, .dh-p-front { animation-name: dhParFront; }
     .dh-dusk    { animation-name: dhDusk; }
   }
 }
