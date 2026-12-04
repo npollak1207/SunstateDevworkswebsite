@@ -4,6 +4,7 @@ import { Inter_Tight, Instrument_Serif, Inter, JetBrains_Mono } from 'next/font/
 import ConditionalLayout from '@/components/ConditionalLayout'
 import StructuredData from '@/components/StructuredData'
 import GoogleAds from '@/components/GoogleAds'
+import { Analytics } from '@vercel/analytics/next'
 import { GTAG_BOOTSTRAP } from '@/lib/gtag'
 
 const display = Inter_Tight({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800', '900'], variable: '--f-display', display: 'swap' })
@@ -132,6 +133,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <StructuredData />
       <GoogleAds />
       <ConditionalLayout>{children}</ConditionalLayout>
+      {/* Vercel Web Analytics: cookie-free page views, so we can see which pages lead to inquiries. */}
+      <Analytics />
       </body>
       </html>
   )

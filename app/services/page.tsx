@@ -144,6 +144,12 @@ export default function ServicesPage() {
               </Reveal>
             ))}
           </div>
+          <Reveal delay={0.1}>
+            <p style={{ marginTop: 32, fontFamily: 'var(--font-body)', fontSize: 16, lineHeight: 1.6, color: 'var(--muted)' }}>
+              Run a pest control company?{' '}
+              <Link href="/pest-control-website-design" className="u-link" style={{ color: 'var(--ink)', fontWeight: 600 }}>See how we build pest control websites →</Link>
+            </p>
+          </Reveal>
         </div>
       </section>
 

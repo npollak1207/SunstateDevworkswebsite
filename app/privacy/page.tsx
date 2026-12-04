@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 }
 
 const EMAIL = 'contact@sunstatedevworks.com'
-const EFFECTIVE = 'June 28, 2026'
+const EFFECTIVE = 'December 4, 2026'
 
 const sections: { h: string; body: React.ReactNode }[] = [
   {
@@ -54,6 +54,8 @@ const sections: { h: string; body: React.ReactNode }[] = [
         via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> and
         control cookies through your browser settings. For more on how Google uses data, see{' '}
         <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google&apos;s policy</a>.
+        {' '}We also use Vercel Web Analytics to count page views and see which pages are useful. It sets no cookies and does not
+        identify or track individual visitors across sites.
       </p>
     ),
   },
@@ -65,7 +67,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
         <ul>
           <li><strong>Resend</strong>, to deliver contact-form and confirmation emails.</li>
           <li><strong>Google</strong>, for analytics and advertising measurement.</li>
-          <li><strong>Vercel</strong>, our website hosting provider.</li>
+          <li><strong>Vercel</strong>, our website hosting provider, which also provides our cookie-free page-view analytics.</li>
         </ul>
         <p>We may also disclose information if required by law or to protect our rights, safety, or property.</p>
       </>

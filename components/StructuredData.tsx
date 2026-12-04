@@ -18,6 +18,14 @@
         description: 'Custom web design, iOS & Android app development, branding, and AI automation agency based in Mesa, Arizona. Serving Gilbert, Phoenix, Scottsdale, Chandler, Tempe, and all of the greater Phoenix metro area.',
         telephone: '(480) 793-9161',
         email: 'contact@sunstatedevworks.com',
+        founder: {
+          '@type': 'Person',
+          '@id': 'https://sunstatedevworks.com/about#nick-pollak',
+          name: 'Nick Pollak',
+          jobTitle: 'Founder & Lead Developer',
+          image: 'https://sunstatedevworks.com/team/nick-pollak.webp',
+          url: 'https://sunstatedevworks.com/about',
+        },
         currenciesAccepted: 'USD',
         paymentAccepted: 'Cash, Credit Card, Bank Transfer',
         address: {

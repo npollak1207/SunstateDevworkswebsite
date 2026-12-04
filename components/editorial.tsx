@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import Reveal from './Reveal'
 
@@ -92,6 +93,20 @@ export function PageHeader({
 }
 
 /** Closing call-to-action used at the bottom of most pages. */
+/* "You'll talk to Nick": a face and a name beside the contact buttons, because
+   small businesses hire people, not logos. */
+export function DirectLine({ dark = false }: { dark?: boolean }) {
+  return (
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12, textAlign: 'left' }}>
+      <Image src="/team/nick-pollak-avatar.webp" alt="Nick Pollak" width={44} height={44}
+        style={{ borderRadius: '50%', flexShrink: 0, border: `2px solid ${dark ? 'rgba(255,255,255,0.18)' : 'var(--line-2)'}` }} />
+      <p style={{ fontFamily: 'var(--font-body)', fontSize: 14, lineHeight: 1.45, color: dark ? 'var(--on-dark-muted)' : 'var(--muted)', maxWidth: 300 }}>
+        You&apos;ll talk to <strong style={{ color: dark ? 'var(--on-dark)' : 'var(--ink)', fontWeight: 600 }}>Nick</strong>, the developer who builds your project. No sales team, no handoffs.
+      </p>
+    </div>
+  )
+}
+
 export function CTASection({
   eyebrow = 'Booking new projects · Mesa, AZ',
   title,
@@ -117,7 +132,10 @@ export function CTASection({
           </h2>
         </Reveal>
         <Reveal delay={0.1}>
-          <p style={{ fontFamily: 'var(--font-body)', fontSize: 'clamp(16px, 1.6vw, 19px)', lineHeight: 1.6, color: 'var(--muted)', maxWidth: 520, margin: '0 auto 40px' }}>{blurb}</p>
+          <p style={{ fontFamily: 'var(--font-body)', fontSize: 'clamp(16px, 1.6vw, 19px)', lineHeight: 1.6, color: 'var(--muted)', maxWidth: 520, margin: '0 auto 28px' }}>{blurb}</p>
+        </Reveal>
+        <Reveal delay={0.12}>
+          <div style={{ marginBottom: 32 }}><DirectLine /></div>
         </Reveal>
         <Reveal delay={0.15}>
           <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 40 }}>

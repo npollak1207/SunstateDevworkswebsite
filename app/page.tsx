@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from 'react'
 import DesertHero from '@/components/DesertHero'
 import { HomeStructuredData } from '@/components/StructuredData'
 import Reveal from '@/components/Reveal'
+import { DirectLine } from '@/components/editorial'
+import SiteReviewOffer from '@/components/SiteReviewOffer'
 import ProjectCard, { ProjectCardStyles } from '@/components/work/ProjectCard'
 import { getProject, type Project } from '@/lib/projects'
 
@@ -584,6 +586,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ═══════════════════════ FREE SITE REVIEW (for visitors not ready to call) ═══════════════════════ */}
+      <SiteReviewOffer context="home" />
+
       {/* ═══════════════════════ CLOSING CTA ═══════════════════════ */}
       <section className="on-dark cv" style={{ padding: 'clamp(100px, 15vh, 190px) clamp(20px, 5vw, 44px)', position: 'relative', overflow: 'hidden', textAlign: 'center', background: 'var(--ink-bg)', color: 'var(--on-dark)', borderTop: '1px solid var(--ink-line)' }}>
         <div aria-hidden style={{ position: 'absolute', bottom: '-42%', left: '50%', transform: 'translateX(-50%)', width: 940, height: 940, borderRadius: '50%', background: 'radial-gradient(circle, rgba(240,78,35,0.20) 0%, transparent 60%)', pointerEvents: 'none' }} />
@@ -601,9 +606,12 @@ export default function HomePage() {
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <p style={{ fontFamily: 'var(--font-body)', fontSize: 'clamp(16px, 1.6vw, 19px)', lineHeight: 1.6, color: 'var(--on-dark-muted)', maxWidth: 520, margin: '0 auto 40px' }}>
+            <p style={{ fontFamily: 'var(--font-body)', fontSize: 'clamp(16px, 1.6vw, 19px)', lineHeight: 1.6, color: 'var(--on-dark-muted)', maxWidth: 520, margin: '0 auto 28px' }}>
               Tell us what you are building. We will send back a plan and a timeline, usually within one business day.
             </p>
+          </Reveal>
+          <Reveal delay={0.12}>
+            <div style={{ marginBottom: 32 }}><DirectLine dark /></div>
           </Reveal>
           <Reveal delay={0.15}>
             <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 40 }}>

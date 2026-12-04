@@ -20,6 +20,7 @@ const columns = [
       { href: '/services/mobile-apps', label: 'Mobile Apps' },
       { href: '/services/branding', label: 'Branding & Identity' },
       { href: '/services/ai-automation', label: 'AI & Automation' },
+      { href: '/pest-control-website-design', label: 'Pest Control Websites' },
     ],
   },
 ]

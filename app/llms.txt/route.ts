@@ -13,6 +13,7 @@ const SERVICES = [
   { href: '/services/mobile-apps', title: 'Mobile Apps', desc: 'Native iOS and Android apps (SwiftUI, React Native), from MVP to the App Store and Google Play.' },
   { href: '/services/branding', title: 'Branding & Identity', desc: 'Logos, color systems, typography and brand guidelines.' },
   { href: '/services/ai-automation', title: 'AI & Automation', desc: 'Custom AI tools, chatbots and workflow automation.' },
+  { href: '/pest-control-website-design', title: 'Pest Control Website Design', desc: 'Websites for pest control companies: city and service pages, pest guides, estimate forms wired to the CRM. Built for clients in Arizona, Nevada and Utah.' },
 ]
 
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim()

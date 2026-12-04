@@ -17,6 +17,8 @@ function Heading({ parts, size = 'clamp(28px, 3.4vw, 44px)', mb = 20, dark }: { 
   )
 }
 
+const PEST_CONTROL = new Set(['zona-pest-solutions', 'peak-pest-control', 'butter-pest-control'])
+
 export default function CaseStudyPage({ project: p }: { project: Project & { study: CaseStudy } }) {
   const s = p.study
   const url = `${SITE}${caseStudyHref(p)}`
@@ -298,6 +300,21 @@ export default function CaseStudyPage({ project: p }: { project: Project & { stu
           </Reveal>
         </div>
       </section>
+
+      {/* Pest-control case studies point at the industry page */}
+      {PEST_CONTROL.has(p.slug) && (
+        <section style={{ padding: '0 clamp(20px, 5vw, 44px) clamp(40px, 6vh, 64px)' }}>
+          <div style={{ maxWidth: 1280, margin: '0 auto' }}>
+            <Link href="/pest-control-website-design" className="cs-next" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, padding: 'clamp(22px, 3vw, 32px)', background: 'var(--paper-2)', border: '1px solid var(--line)', borderRadius: 4, textDecoration: 'none' }}>
+              <span>
+                <span className="eyebrow" style={{ display: 'block', marginBottom: 8 }}>Run a pest control company?</span>
+                <span style={{ display: 'block', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(20px, 2.4vw, 28px)', letterSpacing: '-0.02em', color: 'var(--ink)' }}>See how we build pest control websites</span>
+              </span>
+              <span className="cs-next-arrow" style={{ color: 'var(--accent)', transition: 'transform 0.3s', display: 'inline-flex' }}><Arrow s={24} /></span>
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Next project */}
       {next && next.slug !== p.slug && (

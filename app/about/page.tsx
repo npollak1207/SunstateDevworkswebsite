@@ -6,7 +6,7 @@ import { openGraphBase } from '@/lib/metadata'
 
 export const metadata: Metadata = {
   title: 'About Our Mesa, AZ Web Design Studio',
-  description: 'Sunstate DevWorks is a boutique design and engineering studio in Mesa, Arizona. Custom web, mobile, branding and AI, with 100% code ownership and no lock-in.',
+  description: 'Sunstate DevWorks is a design and engineering studio in Mesa, Arizona, founded by developer Nick Pollak. Custom web, mobile, branding and AI, with 100% code ownership and no lock-in.',
   alternates: { canonical: 'https://sunstatedevworks.com/about' },
   openGraph: {
     ...openGraphBase,
@@ -21,6 +21,11 @@ const story = [
   'So we flipped the model. Every line of code we write is yours. Every site we host, we built. When something breaks, there is no phone tree; you text us directly.',
   'We work across web, mobile, branding and AI. Most studios make you hire three vendors for that. We do not. One relationship, one point of contact, complete accountability.',
   'We are based in Mesa, Arizona. Not a co-working space with a foosball table and six interns, but an actual technical studio that ships real products.',
+]
+
+const founder = [
+  'Every website, app and integration Sunstate ships is built by me, from the first discovery call through launch day and the fixes after it. When you call or text about your project, you reach the person who wrote it, not an account manager.',
+  'Design and ad campaigns are handled by a small team that works directly with me. Each piece gets a specialist, and one person stays accountable for all of it.',
 ]
 
 const values = [
@@ -71,10 +76,38 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Founder: who a client actually works with */}
+      <section style={{ padding: 'clamp(8px, 2vh, 24px) clamp(20px, 5vw, 44px) clamp(72px, 11vh, 130px)' }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto', display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.2fr)', gap: 'clamp(36px, 6vw, 88px)', alignItems: 'center' }} className="founder-grid">
+          <Reveal>
+            <figure style={{ margin: 0 }}>
+              <Image src="/team/nick-pollak.webp" alt="Nick Pollak, founder and lead developer of Sunstate DevWorks, in the Arizona desert" width={960} height={1200}
+                sizes="(max-width: 860px) 92vw, 440px" style={{ width: '100%', height: 'auto', borderRadius: 4, border: '1px solid var(--line)', display: 'block' }} />
+              <figcaption style={{ marginTop: 14, fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--faint)' }}>
+                Nick Pollak · Founder &amp; lead developer
+              </figcaption>
+            </figure>
+          </Reveal>
+          <div>
+            <Reveal><SectionLabel index="01">Who you&apos;ll work with</SectionLabel></Reveal>
+            <Reveal delay={0.05}>
+              <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(34px, 4.6vw, 60px)', lineHeight: 0.98, letterSpacing: '-0.03em', color: 'var(--ink)', marginBottom: 26 }}>
+                Hi, I&apos;m Nick.<br /><span className="serif-em" style={{ color: 'var(--accent)' }}>I write the code.</span>
+              </h2>
+            </Reveal>
+            {founder.map((p, i) => (
+              <Reveal key={i} delay={0.08 + i * 0.04}>
+                <p style={{ fontFamily: 'var(--font-body)', fontSize: 17, lineHeight: 1.75, color: 'var(--muted)', marginBottom: 18, maxWidth: 560 }}>{p}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Story */}
       <section style={{ padding: 'clamp(72px, 11vh, 130px) clamp(20px, 5vw, 44px)', background: 'var(--paper-2)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
         <div style={{ maxWidth: 820, margin: '0 auto' }}>
-          <Reveal><SectionLabel index="01">The story</SectionLabel></Reveal>
+          <Reveal><SectionLabel index="02">The story</SectionLabel></Reveal>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             {story.map((p, i) => (
               <Reveal key={i} delay={i * 0.05}>
@@ -90,7 +123,7 @@ export default function AboutPage() {
       {/* Values */}
       <section style={{ padding: 'clamp(80px, 11vh, 140px) clamp(20px, 5vw, 44px)' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-          <Reveal><SectionLabel index="02">How we operate</SectionLabel></Reveal>
+          <Reveal><SectionLabel index="03">How we operate</SectionLabel></Reveal>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', borderTop: '1px solid var(--line)', borderLeft: '1px solid var(--line)' }}>
             {values.map((v, i) => (
               <Reveal key={v.title} delay={i * 0.06}>
@@ -108,7 +141,7 @@ export default function AboutPage() {
       {/* Stack */}
       <section style={{ padding: 'clamp(72px, 11vh, 130px) clamp(20px, 5vw, 44px)', background: 'var(--paper-2)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-          <Reveal><SectionLabel index="03">Tech stack</SectionLabel></Reveal>
+          <Reveal><SectionLabel index="04">Tech stack</SectionLabel></Reveal>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 'clamp(24px, 3vw, 40px)' }}>
             {stack.map((s, i) => (
               <Reveal key={s.cat} delay={i * 0.05}>
@@ -129,6 +162,10 @@ export default function AboutPage() {
       />
 
       <style>{`
+        @media (max-width: 860px) {
+          .founder-grid { grid-template-columns: 1fr !important; }
+          .founder-grid figure { max-width: 420px; }
+        }
         @media (max-width: 900px) {
           .about-hero { grid-template-columns: 1fr !important; }
           .about-img { display: none !important; }

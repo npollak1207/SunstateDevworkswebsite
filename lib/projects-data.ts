@@ -446,7 +446,8 @@ export const PROJECTS: Project[] = [
     links: [{ kind: 'site', href: 'https://www.cleancanyon.com' }],
     summary: 'A fast, SEO-first website for a Phoenix window cleaning and pressure washing company: 16 city pages, 10 service-in-city landing pages and 17 service pages, each prerendered to static HTML with its own schema.',
     highlight: 'Every quote email arrives with the lead’s source attached, from UTM tags to Google, Bing or Facebook click IDs, so they know which marketing works.',
-    metrics: [{ value: '5.0★', label: '137 Google reviews' }, { value: '16', label: 'City pages' }, { value: '51', label: 'Indexed pages' }],
+    // Search numbers: the client's Google Search Console, Mar 20 to Dec 2, 2026.
+    metrics: [{ value: '695', label: 'Clicks from Google' }, { value: '170K', label: 'Search impressions' }, { value: '5.0★', label: '137 Google reviews' }, { value: '16', label: 'City pages' }],
     render: web('canyon-cleaning-solutions', 'https://www.cleancanyon.com'),
     seo: { title: 'Canyon Cleaning Solutions Case Study: SEO Website, Phoenix AZ', description: 'How Sunstate DevWorks built Canyon Cleaning Solutions a prerendered React site with 16 city pages, service-in-city pages and lead attribution.' },
     study: {
@@ -481,7 +482,10 @@ export const PROJECTS: Project[] = [
         mob('canyon-cleaning-solutions', 'commercial-mobile', 'Commercial', 'Request an on-site assessment.'),
       ],
       resultsHeading: ['A page for', 'every search.'],
-      results: ['The site is live at cleancanyon.com with 51 indexed URLs and a 5.0 rating from 137 Google reviews, and every quote that comes in says where it came from.'],
+      results: [
+        'From March 20 to December 2, 2026, Google Search Console recorded about 170,000 impressions and 695 clicks to the site from Google search. Monthly clicks went from 52 in April to between 94 and 131 a month from September through November.',
+        'The site is live at cleancanyon.com with 51 indexed URLs and a 5.0 rating from 137 Google reviews, and every quote that comes in says where it came from.',
+      ],
     },
   },
 

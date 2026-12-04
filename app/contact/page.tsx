@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { DirectLine } from '@/components/editorial'
 
 const PHONE_DISPLAY = '(480) 793-9161'
 const PHONE_TEL = '+14807939161'
@@ -32,6 +33,7 @@ export default function ContactPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [hydrated, setHydrated] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
+  const [hp, setHp] = useState('') // honeypot: humans never see or fill it
 
   useEffect(() => {
     try {
@@ -65,7 +67,7 @@ export default function ContactPage() {
     }
     setStatus('submitting')
     try {
-      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, _hp: hp }) })
       if (!res.ok) throw new Error()
       setStatus('success')
       try { localStorage.removeItem(STORAGE_KEY) } catch {}
@@ -222,6 +224,13 @@ export default function ContactPage() {
                 </div>
               </div>
 
+              {/* Honeypot: off-screen and unnamed, so it never becomes a form or
+                  WebMCP field; a bot that fills every input fills this too. */}
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
+                <label htmlFor="contact-website">Website</label>
+                <input id="contact-website" type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} />
+              </div>
+
               {status === 'error' && (
                 <div style={{ background: 'var(--accent-soft)', border: '1px solid var(--accent-line)', borderRadius: 3, padding: '12px 16px', display: 'flex', gap: 10, alignItems: 'center' }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-deep)" strokeWidth="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
@@ -246,6 +255,7 @@ export default function ContactPage() {
           <div>
             <div style={{ background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 4, padding: 24, marginBottom: 28 }}>
               <p className="eyebrow" style={{ marginBottom: 16 }}>Prefer to talk?</p>
+              <div style={{ marginBottom: 18 }}><DirectLine /></div>
               <a href={`tel:${PHONE_TEL}`} className="contact-method" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 14px', borderRadius: 3, border: '1px solid var(--line)', textDecoration: 'none', marginBottom: 10, transition: 'background 0.2s, transform 0.2s' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--faint)', letterSpacing: '0.08em', textTransform: 'uppercase', width: 42 }}>Call</span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--ink)' }}>{PHONE_DISPLAY}</span>

@@ -18,7 +18,7 @@ import { WIDTHS } from '../lib/image-widths.mjs'
 const ROOT = path.resolve(import.meta.dirname, '..')
 const PUBLIC = path.join(ROOT, 'public')
 const OUT = path.join(PUBLIC, 'sized')
-const SOURCES = ['work', 'about.png'] // dirs are walked recursively
+const SOURCES = ['work', 'team', 'about.png'] // dirs are walked recursively
 const EXT = /\.(webp|png|jpe?g)$/i
 
 async function walk(p) {

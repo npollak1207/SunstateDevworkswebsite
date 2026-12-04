@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Reveal from './Reveal'
 import { Arrow, SectionLabel, CTASection, CITIES } from './editorial'
 import { LOCAL_PROJECTS, type CityContent } from '@/lib/cities'
+import SiteReviewOffer from './SiteReviewOffer'
 
 const SITE = 'https://sunstatedevworks.com'
 
@@ -226,6 +227,8 @@ export default function CityTemplate({ content }: { content: CityContent }) {
           </div>
         </div>
       </section>
+
+      <SiteReviewOffer context={`${city} web design`} />
 
       {/* FAQ */}
       <section style={{ padding: 'clamp(72px, 10vh, 120px) clamp(20px, 5vw, 44px)', borderTop: '1px solid var(--line)' }}>
