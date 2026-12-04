@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { DirectLine } from '@/components/editorial'
+import { trackEvent } from '@/lib/gtag'
 
 const PHONE_DISPLAY = '(480) 793-9161'
 const PHONE_TEL = '+14807939161'
@@ -70,6 +71,7 @@ export default function ContactPage() {
       const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, _hp: hp }) })
       if (!res.ok) throw new Error()
       setStatus('success')
+      trackEvent('generate_lead', { form: 'contact', service: data.service || 'unspecified' })
       try { localStorage.removeItem(STORAGE_KEY) } catch {}
     } catch {
       setStatus('error')

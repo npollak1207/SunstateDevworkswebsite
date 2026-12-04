@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Reveal from './Reveal'
+import { trackEvent } from '@/lib/gtag'
 
 // A low-commitment way in for visitors who aren't ready for a call: send a URL,
 // get a short recorded video review back. Posts to /api/contact as kind
@@ -48,6 +49,7 @@ export default function SiteReviewOffer({ context }: { context?: string }) {
         }),
       })
       setStatus(r.ok ? 'done' : 'error')
+      if (r.ok) trackEvent('generate_lead', { form: 'site_review', page: context || 'unknown' })
     } catch {
       setStatus('error')
     }

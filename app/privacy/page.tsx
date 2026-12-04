@@ -54,8 +54,9 @@ const sections: { h: string; body: React.ReactNode }[] = [
         via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> and
         control cookies through your browser settings. For more on how Google uses data, see{' '}
         <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google&apos;s policy</a>.
-        {' '}We also use Vercel Web Analytics to count page views and see which pages are useful. It sets no cookies and does not
-        identify or track individual visitors across sites.
+        {' '}We use Google Analytics to understand which pages are useful and which lead to inquiries. It uses cookies
+        and collects information such as the pages you visit, how you arrived, and your approximate location. You can
+        opt out with Google&apos;s <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Analytics opt-out add-on</a>.
       </p>
     ),
   },
@@ -67,7 +68,7 @@ const sections: { h: string; body: React.ReactNode }[] = [
         <ul>
           <li><strong>Resend</strong>, to deliver contact-form and confirmation emails.</li>
           <li><strong>Google</strong>, for analytics and advertising measurement.</li>
-          <li><strong>Vercel</strong>, our website hosting provider, which also provides our cookie-free page-view analytics.</li>
+          <li><strong>Vercel</strong>, our website hosting provider.</li>
         </ul>
         <p>We may also disclose information if required by law or to protect our rights, safety, or property.</p>
       </>

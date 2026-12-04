@@ -1,13 +1,14 @@
 'use client'
 import { useEffect } from 'react'
-import { GADS_ID } from '@/lib/gtag'
+import { GADS_ID, trackEvent } from '@/lib/gtag'
 
 const INTERACTIONS = ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'] as const
 
 let loaded = false
 
 /**
- * Loads the Google Ads tag (gtag.js) without costing page speed.
+ * Loads the Google tag (gtag.js, for Google Ads and Analytics) without costing
+ * page speed, and reports taps on phone links to Analytics as phone_call.
  *
  * gtag.js is ~170 KB of script and sets third-party cookies, so for ordinary
  * visits it waits for the first sign of a real person (scroll, tap, key, mouse
@@ -17,6 +18,15 @@ let loaded = false
  * params.
  */
 export default function GoogleAds() {
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href^="tel:"]')
+      if (a && !window.location.pathname.startsWith('/lp')) trackEvent('phone_call', { page: window.location.pathname })
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
+
   useEffect(() => {
     const load = () => {
       if (loaded) return

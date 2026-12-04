@@ -4,7 +4,6 @@ import { Inter_Tight, Instrument_Serif, Inter, JetBrains_Mono } from 'next/font/
 import ConditionalLayout from '@/components/ConditionalLayout'
 import StructuredData from '@/components/StructuredData'
 import GoogleAds from '@/components/GoogleAds'
-import { Analytics } from '@vercel/analytics/next'
 import { GTAG_BOOTSTRAP } from '@/lib/gtag'
 
 const display = Inter_Tight({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800', '900'], variable: '--f-display', display: 'swap' })
@@ -121,7 +120,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       // suppressHydrationWarning: the script below may add data-dh-seen before React hydrates.
       <html lang="en" className={`${display.variable} ${serif.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        {/* Google Ads: gtag() is defined immediately; gtag.js itself is loaded by <GoogleAds />. */}
+        {/* Google Ads + Analytics: gtag() is defined immediately; gtag.js itself is loaded by <GoogleAds />. */}
         <script dangerouslySetInnerHTML={{ __html: GTAG_BOOTSTRAP }} />
         {/* The home hero's opening plays once per session (components/DesertHero.tsx):
             after that, mark the page before its first paint so it is skipped. */}
@@ -133,8 +132,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <StructuredData />
       <GoogleAds />
       <ConditionalLayout>{children}</ConditionalLayout>
-      {/* Vercel Web Analytics: cookie-free page views, so we can see which pages lead to inquiries. */}
-      <Analytics />
       </body>
       </html>
   )
