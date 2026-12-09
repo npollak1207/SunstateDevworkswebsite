@@ -232,6 +232,8 @@ body::after {
 }
 /* Small laptops / iPad landscape: the column is too narrow for the live clock. */
 @media (min-width: 1024px) and (orientation: landscape) and (max-width: 1279px) { .hero-clock { display: none; } }
+/* Narrow phones: the H1 caption fills the line, so the clock would wrap onto its own. */
+@media (max-width: 539.98px) { .hero-clock { display: none; } }
 
 /* The scene. Every layer shares one 4000x1000 artboard with the sun at
    (2000, 600): stretched to the scene's height and centred on --sun-x, so all
@@ -542,6 +544,7 @@ body::after {
   opacity: 0; translate: 0 6px; transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.22,1,0.36,1);
 }
 .dh-hint[data-on] { opacity: 1; translate: 0 0; }
+.dh-hint [data-label]::after { content: attr(data-label); }
 .dh-hint-long, .dh-hint-touch { display: none; }
 @media (min-width: 1024px) and (orientation: landscape) {
   .dh-hint { top: 23cqh; right: auto; left: min(var(--sun-x) + 22cqh, 100% - 310px); padding: 7px 12px 7px 10px; gap: 8px; font-size: 11px; letter-spacing: 0.04em; }

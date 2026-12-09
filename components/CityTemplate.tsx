@@ -67,12 +67,12 @@ export default function CityTemplate({ content }: { content: CityContent }) {
           <Reveal now delay={0.05}>
             <p className="eyebrow" style={{ marginBottom: 24, display: 'inline-flex', alignItems: 'center', gap: 10 }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)' }} />
-              {city}, Arizona · {region}
+              {city} web design company · {region}
             </p>
           </Reveal>
           <Reveal now fade={false} delay={0.1}>
             <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(40px, 6.6vw, 92px)', lineHeight: 0.95, letterSpacing: '-0.035em', color: 'var(--ink)', marginBottom: 28, maxWidth: 900 }}>
-              {city} web design<br />&amp; <span className="serif-em" style={{ color: 'var(--accent)' }}>development.</span>
+              {city} web design{' '}<br />&amp; <span className="serif-em" style={{ color: 'var(--accent)' }}>development.</span>
             </h1>
           </Reveal>
           <Reveal now fade={false} delay={0.15}>

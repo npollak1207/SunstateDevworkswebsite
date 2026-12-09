@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Logo from '@/components/Logo'
+import { INDUSTRIES } from '@/lib/industries'
 
 const PHONE_DISPLAY = '(480) 793-9161'
 const PHONE_TEL = '+14807939161'
@@ -20,8 +21,11 @@ const columns = [
       { href: '/services/mobile-apps', label: 'Mobile Apps' },
       { href: '/services/branding', label: 'Branding & Identity' },
       { href: '/services/ai-automation', label: 'AI & Automation' },
-      { href: '/pest-control-website-design', label: 'Pest Control Websites' },
     ],
+  },
+  {
+    title: 'Specialties',
+    links: INDUSTRIES.map((i) => ({ href: i.href, label: i.label })),
   },
 ]
 

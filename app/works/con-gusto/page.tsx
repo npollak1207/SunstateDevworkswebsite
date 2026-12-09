@@ -11,8 +11,8 @@ import { caseStudyHref, getProject, nextProject } from '@/lib/projects'
 const PAGE_URL = 'https://sunstatedevworks.com/works/con-gusto'
 
 export const metadata: Metadata = {
-  title: 'Con Gusto Case Study: Construction Management for Liberty Military Housing',
-  description: 'How Sunstate DevWorks built Con Gusto, the platform that runs day-to-day renovation operations across Liberty Military Housing’s Southern California regions: native iOS and Android apps, a web dashboard and a FastAPI backend on AWS.',
+  title: 'Con Gusto Case Study: Construction App for Military Housing',
+  description: 'How we built Con Gusto for Liberty Military Housing: native iOS and Android apps, a web dashboard and an AWS backend that run its renovation work.',
   alternates: { canonical: PAGE_URL },
   openGraph: {
     ...openGraphBase,
@@ -360,6 +360,19 @@ export default function ConGustoCaseStudy() {
               <span style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--faint)', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 10 }}>{next.cat}</span>
             </span>
             <span className="cs-next-arrow" style={{ color: 'var(--accent)', transition: 'transform 0.3s', display: 'inline-flex' }}><Arrow s={34} /></span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Contractor-app work points at the specialty page */}
+      <section style={{ padding: '0 clamp(20px, 5vw, 44px) clamp(40px, 6vh, 64px)' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto' }}>
+          <Link href="/contractor-app-development" className="cs-next" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, padding: 'clamp(22px, 3vw, 32px)', background: 'var(--paper-2)', border: '1px solid var(--line)', borderRadius: 4, textDecoration: 'none' }}>
+            <span>
+              <span className="eyebrow" style={{ display: 'block', marginBottom: 8 }}>Run crews in the field?</span>
+              <span style={{ display: 'block', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(20px, 2.4vw, 28px)', letterSpacing: '-0.02em', color: 'var(--ink)' }}>See the apps we build for contractors</span>
+            </span>
+            <span className="cs-next-arrow" style={{ color: 'var(--accent)', transition: 'transform 0.3s', display: 'inline-flex' }}><Arrow s={24} /></span>
           </Link>
         </div>
       </section>

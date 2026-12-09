@@ -1,5 +1,6 @@
 import { PROJECTS, caseStudyHref } from '@/lib/projects'
 import { CITIES, PHONE_DISPLAY } from '@/components/editorial'
+import { INDUSTRIES } from '@/lib/industries'
 
 // /llms.txt (https://llmstxt.org): a plain-Markdown guide to the site for AI
 // agents and LLMs. Built from the same project and city data as the pages, so
@@ -13,7 +14,6 @@ const SERVICES = [
   { href: '/services/mobile-apps', title: 'Mobile Apps', desc: 'Native iOS and Android apps (SwiftUI, React Native), from MVP to the App Store and Google Play.' },
   { href: '/services/branding', title: 'Branding & Identity', desc: 'Logos, color systems, typography and brand guidelines.' },
   { href: '/services/ai-automation', title: 'AI & Automation', desc: 'Custom AI tools, chatbots and workflow automation.' },
-  { href: '/pest-control-website-design', title: 'Pest Control Website Design', desc: 'Websites for pest control companies: city and service pages, pest guides, estimate forms wired to the CRM. Built for clients in Arizona, Nevada and Utah.' },
 ]
 
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim()
@@ -31,6 +31,7 @@ export function GET() {
 
 - [All services](${SITE}/services): Overview of what the studio offers and how projects run.
 ${SERVICES.map((s) => `- [${s.title}](${SITE}${s.href}): ${s.desc}`).join('\n')}
+${INDUSTRIES.map((i) => `- [${i.title}](${SITE}${i.href}): ${i.desc}`).join('\n')}
 
 ## Work
 

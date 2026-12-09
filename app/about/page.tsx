@@ -61,7 +61,7 @@ export default function AboutPage() {
             </Reveal>
             <Reveal now fade={false} delay={0.05}>
               <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(44px, 7vw, 96px)', lineHeight: 0.93, letterSpacing: '-0.035em', color: 'var(--ink)', marginBottom: 28, maxWidth: 640 }}>
-                Built different.<br /><span className="serif-em" style={{ color: 'var(--accent)' }}>On purpose.</span>
+                Built different.{' '}<br /><span className="serif-em" style={{ color: 'var(--accent)' }}>On purpose.</span>
               </h1>
             </Reveal>
             <Reveal now fade={false} delay={0.1}>

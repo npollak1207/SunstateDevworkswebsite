@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import {
   BADGE_BRACE_LEFT, BADGE_BRACE_RIGHT, BADGE_CACTUS, BADGE_CHEVRONS, BADGE_FACETS, BADGE_MOUNTAINS,
   BRAND_ACCENT, BRAND_INK,
@@ -445,10 +445,16 @@ function useSourceLens(ref: React.RefObject<HTMLDivElement | null>) {
 
 /* ─────────────────────────── the scene ─────────────────────────── */
 
+const noop = () => () => {}
+
 export default function DesertHero() {
   const ref = useRef<HTMLDivElement>(null)
   usePointerParallax(ref)
   useSourceLens(ref)
+  // The blueprint's code labels are added after hydration, so they never reach
+  // the server HTML: otherwise hex codes and path data are the first words a
+  // search engine reads on the homepage, ahead of the H1.
+  const labels = useSyncExternalStore(noop, () => true, () => false)
 
   return (
     <>
@@ -635,6 +641,7 @@ export default function DesertHero() {
             <path className="bp-guide bp-horizon" d="M0,600 H4000" />
             <path className="bp-line" d="M1968,600 H2032 M2000,568 V632" />
           </svg>
+          {labels && (
           <div className="dh-layer bp-tags dh-in-sky">
             {SKY_STOPS.slice(0, 3).map(([s, c]) => {
               const [x, y] = at(60, s * 1680)
@@ -642,6 +649,7 @@ export default function DesertHero() {
             })}
             <span className="bp-tag" style={tag(2200, 594, 'l', 'b')}>horizon <em>y=600</em></span>
           </div>
+          )}
         </div></div>
         <div className="dh-plane dh-p-far"><div className="dh-tilt" data-depth="12">
           <svg className="dh-layer dh-in-far" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
@@ -655,9 +663,11 @@ export default function DesertHero() {
             {SAGUAROS.map((s, i) => <path key={i} d={s.d} className={`bp-line bp-line-mid ${s.cls}`} />)}
             <path className="bp-node-sm" d={MID_MARKS} />
           </svg>
+          {labels && (
           <div className="dh-layer bp-tags dh-in-mid">
             <span className="bp-tag" style={tag(2540, 526, 'l', 'b')}><i>const</i> MID = poly(<em>`0,1000 0,548…`</em>)</span>
           </div>
+          )}
         </div></div>
         <div className="dh-plane dh-p-front"><div className="dh-tilt" data-depth="34">
           <svg className="dh-layer dh-in-front" viewBox={VIEWBOX} preserveAspectRatio="none" focusable="false">
@@ -687,11 +697,13 @@ export default function DesertHero() {
             <path className="bp-leader" d="M2000,362 H2194 M1867.5,588 H1804" />
             <path className="bp-cp" d={marks([[2000, 362], [1867.5, 588]])} />
           </svg>
+          {labels && (
           <div className="dh-layer bp-tags dh-in-front">
             <span className="bp-pill" style={tag(2000, SEL.t - 10, 'c', 'b')}>&lt;path&gt; saguaro · {CACTUS_NODES.anchors.length} nodes</span>
             <span className="bp-tag" style={tag(2200, 362, 'l', 'm')}><i>&lt;path</i> d=<em>&quot;{STRIPE}&quot;</em><i> /&gt;</i></span>
             <span className="bp-tag" style={tag(1798, 588, 'r', 'm')}>d=<em>&quot;…<i>C</i>383,458 380,463 372,468&quot;</em></span>
           </div>
+          )}
         </div></div>
       </div>
 
@@ -700,9 +712,10 @@ export default function DesertHero() {
       <div className="dh-lens-read" />
       <div className="dh-hint">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="6.5" cy="6.5" r="5" /><path d="M10.2 10.2 15 15" /></svg>
-        <span className="dh-hint-long">hover the desert to view its source</span>
-        <span className="dh-hint-short">hover to view source</span>
-        <span className="dh-hint-touch">drag to view source</span>
+        {/* Text comes from CSS (content: attr(data-label)), so it stays out of the indexed page text. */}
+        <span className="dh-hint-long" data-label="hover the desert to view its source" />
+        <span className="dh-hint-short" data-label="hover to view source" />
+        <span className="dh-hint-touch" data-label="drag to view source" />
       </div>
       {/* Marks --sun-x, so the lens can map the pointer to artboard units. */}
       <i className="dh-probe" />

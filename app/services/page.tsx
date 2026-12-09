@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Reveal from '@/components/Reveal'
 import { Arrow, SectionLabel, CTASection, CITIES } from '@/components/editorial'
 import { openGraphBase } from '@/lib/metadata'
+import { INDUSTRIES } from '@/lib/industries'
 
 export const metadata: Metadata = {
   title: 'Services | Web, Mobile, Branding & AI',
@@ -85,7 +86,7 @@ export default function ServicesPage() {
           </Reveal>
           <Reveal now fade={false} delay={0.05}>
             <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(42px, 7vw, 100px)', lineHeight: 0.93, letterSpacing: '-0.035em', color: 'var(--ink)', marginBottom: 28, maxWidth: 960 }}>
-              Full-stack capabilities.<br /><span className="serif-em" style={{ color: 'var(--accent)' }}>One studio.</span>
+              Full-stack capabilities.{' '}<br /><span className="serif-em" style={{ color: 'var(--accent)' }}>One studio.</span>
             </h1>
           </Reveal>
           <Reveal now fade={false} delay={0.1}>
@@ -146,8 +147,13 @@ export default function ServicesPage() {
           </div>
           <Reveal delay={0.1}>
             <p style={{ marginTop: 32, fontFamily: 'var(--font-body)', fontSize: 16, lineHeight: 1.6, color: 'var(--muted)' }}>
-              Run a pest control company?{' '}
-              <Link href="/pest-control-website-design" className="u-link" style={{ color: 'var(--ink)', fontWeight: 600 }}>See how we build pest control websites →</Link>
+              Built for your industry:{' '}
+              {INDUSTRIES.map((i, n) => (
+                <span key={i.href}>
+                  {n > 0 && ' · '}
+                  <Link href={i.href} className="u-link" style={{ color: 'var(--ink)', fontWeight: 600 }}>{i.title}</Link>
+                </span>
+              ))}
             </p>
           </Reveal>
         </div>

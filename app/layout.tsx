@@ -15,10 +15,10 @@ const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500', '600', 
 export const metadata: Metadata = {
   metadataBase: new URL('https://sunstatedevworks.com'),
   title: {
-    default: 'Sunstate DevWorks | Custom Web & Mobile Development, Phoenix AZ',
+    default: 'Web Design & App Development in Mesa, AZ | Sunstate DevWorks',
     template: '%s | Sunstate DevWorks',
   },
-  description: "Phoenix-area custom web design, iOS app development, branding & AI automation. Hand-coded, no templates, 100% code ownership. Serving Gilbert, Scottsdale, Chandler, Mesa, Tempe & all of metro Phoenix.",
+  description: "Custom web design, iOS and Android apps, branding and AI automation from a Mesa, AZ studio. Hand-coded, no templates, and you own the code.",
   keywords: [
     // Core service + city combos
     'web design Phoenix AZ',
@@ -84,8 +84,8 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://sunstatedevworks.com',
     siteName: 'Sunstate DevWorks',
-    title: 'Sunstate DevWorks | Custom Web & Mobile Development, Phoenix AZ',
-    description: "Phoenix-area custom web design, iOS apps, branding & AI automation. Hand-coded, no templates, 100% yours. Serving Gilbert, Scottsdale, Chandler, Mesa, Tempe & all of metro Phoenix.",
+    title: 'Web Design & App Development in Mesa, AZ | Sunstate DevWorks',
+    description: "Custom web design, iOS and Android apps, branding and AI automation from a Mesa, AZ studio. Hand-coded, no templates, and you own the code.",
     // Share image comes from app/opengraph-image.tsx.
   },
   // Title, description and image fall back to each page's Open Graph tags.

@@ -51,7 +51,7 @@ export default function WorksPage() {
           </p>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 32 }}>
             <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(44px, 7vw, 100px)', lineHeight: 0.92, letterSpacing: '-0.035em', color: 'var(--ink)' }}>
-              1 of 1.<br /><span className="serif-em" style={{ color: 'var(--accent)' }}>Every time.</span>
+              1 of 1.{' '}<br /><span className="serif-em" style={{ color: 'var(--accent)' }}>Every time.</span>
             </h1>
             <p style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)', fontSize: 17, lineHeight: 1.7, maxWidth: 400 }}>
               Websites, apps and platforms we have designed and built, each with a full case study and a look at the real product. Every one custom, with no templates and no recycled layouts.

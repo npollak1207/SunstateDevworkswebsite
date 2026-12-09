@@ -4,6 +4,7 @@ import { Arrow, CTASection, SectionLabel } from '@/components/editorial'
 import { BrowserFrame, LandscapeFrame, PhoneFrame, ProjectRender } from './Frames'
 import ProjectLinks from './ProjectLinks'
 import { caseStudyHref, nextProject, type CaseStudy, type Project } from '@/lib/projects'
+import { getIndustry } from '@/lib/industries'
 
 const SITE = 'https://sunstatedevworks.com'
 
@@ -17,7 +18,31 @@ function Heading({ parts, size = 'clamp(28px, 3.4vw, 44px)', mb = 20, dark }: { 
   )
 }
 
-const PEST_CONTROL = new Set(['zona-pest-solutions', 'peak-pest-control', 'butter-pest-control'])
+// Where each case study points: the specialty page for its industry (as a card
+// under the study) and the city and service pages it belongs to (linked in the
+// Results copy), so related pages link to each other in the body, not only in
+// the footer.
+const WEB = { href: '/services/web-development', label: 'Custom web development' }
+const APPS = { href: '/services/mobile-apps', label: 'Mobile app development' }
+const BRAND = { href: '/services/branding', label: 'Branding & logo design' }
+const AI = { href: '/services/ai-automation', label: 'AI & automation' }
+const city = (slug: string, name: string) => ({ href: `/web-design-${slug}`, label: `Web design in ${name}` })
+
+const RELATED: Record<string, { industry?: string; links: { href: string; label: string }[] }> = {
+  'zona-pest-solutions': { industry: '/pest-control-website-design', links: [city('scottsdale', 'Scottsdale'), city('mesa', 'Mesa')] },
+  'peak-pest-control': { industry: '/pest-control-website-design', links: [{ href: '/website-redesign', label: 'Website redesign & WordPress rebuilds' }, WEB] },
+  'butter-pest-control': { industry: '/pest-control-website-design', links: [WEB] },
+  'easy-landscape-solutions': { industry: '/landscaping-website-design', links: [city('gilbert', 'Gilbert'), { href: '/website-redesign', label: 'Website redesigns' }] },
+  'els-business-app': { industry: '/contractor-app-development', links: [APPS, AI, { href: '/landscaping-website-design', label: 'Landscaping websites' }] },
+  'canyon-cleaning-solutions': { industry: '/pressure-washing-website-design', links: [city('phoenix', 'Phoenix'), WEB] },
+  'canyon-supply-co': { industry: '/pressure-washing-website-design', links: [city('phoenix', 'Phoenix'), WEB] },
+  'buildriq': { industry: '/contractor-app-development', links: [APPS, AI] },
+  'cloak-wraps': { links: [city('tempe', 'Tempe'), BRAND, AI] },
+  'dwgs': { links: [BRAND, WEB] },
+  'mwa-jewels': { links: [WEB] },
+  'fast-funds': { links: [WEB] },
+  'mystical-universe': { links: [WEB, APPS] },
+}
 
 export default function CaseStudyPage({ project: p }: { project: Project & { study: CaseStudy } }) {
   const s = p.study
@@ -27,6 +52,8 @@ export default function CaseStudyPage({ project: p }: { project: Project & { stu
   const mobileShots = s.gallery.filter((g) => g.device === 'mobile')
   const landscapeShots = s.gallery.filter((g) => g.device === 'landscape')
   const site = p.links.find((l) => l.kind === 'site' || l.kind === 'play')
+  const related = RELATED[p.slug]
+  const industry = related?.industry ? getIndustry(related.industry) : undefined
 
   const schema = {
     '@context': 'https://schema.org',
@@ -277,6 +304,17 @@ export default function CaseStudyPage({ project: p }: { project: Project & { stu
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 18 }}>
               <ProjectLinks links={p.links} status={p.status} compact />
             </div>
+            {related && related.links.length > 0 && (
+              <p style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)', fontSize: 15, lineHeight: 1.7, marginTop: 22 }}>
+                More on this kind of work:{' '}
+                {related.links.map((l, i) => (
+                  <span key={l.href}>
+                    {i > 0 && ' · '}
+                    <Link href={l.href} className="u-link" style={{ color: 'var(--ink)', fontWeight: 600 }}>{l.label}</Link>
+                  </span>
+                ))}
+              </p>
+            )}
           </Reveal>
           <Reveal delay={0.08}>
             {p.testimonial ? (
@@ -301,14 +339,14 @@ export default function CaseStudyPage({ project: p }: { project: Project & { stu
         </div>
       </section>
 
-      {/* Pest-control case studies point at the industry page */}
-      {PEST_CONTROL.has(p.slug) && (
+      {/* Case studies in an industry we have a page for point at it */}
+      {industry && (
         <section style={{ padding: '0 clamp(20px, 5vw, 44px) clamp(40px, 6vh, 64px)' }}>
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-            <Link href="/pest-control-website-design" className="cs-next" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, padding: 'clamp(22px, 3vw, 32px)', background: 'var(--paper-2)', border: '1px solid var(--line)', borderRadius: 4, textDecoration: 'none' }}>
+            <Link href={industry.href} className="cs-next" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, padding: 'clamp(22px, 3vw, 32px)', background: 'var(--paper-2)', border: '1px solid var(--line)', borderRadius: 4, textDecoration: 'none' }}>
               <span>
-                <span className="eyebrow" style={{ display: 'block', marginBottom: 8 }}>Run a pest control company?</span>
-                <span style={{ display: 'block', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(20px, 2.4vw, 28px)', letterSpacing: '-0.02em', color: 'var(--ink)' }}>See how we build pest control websites</span>
+                <span className="eyebrow" style={{ display: 'block', marginBottom: 8 }}>{industry.ask}</span>
+                <span style={{ display: 'block', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(20px, 2.4vw, 28px)', letterSpacing: '-0.02em', color: 'var(--ink)' }}>{industry.cta}</span>
               </span>
               <span className="cs-next-arrow" style={{ color: 'var(--accent)', transition: 'transform 0.3s', display: 'inline-flex' }}><Arrow s={24} /></span>
             </Link>

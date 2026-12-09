@@ -294,7 +294,8 @@ export default function HomePage() {
             <span className="live-dot" style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
             <h1 style={{ font: 'inherit', letterSpacing: 'inherit', color: 'inherit', display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'inherit', gap: 10 }}>
               Mesa, Arizona{" "}
-              <span className="hide-mobile">· Web Design &amp; Development Studio</span>
+              {/* Phones get the short form; the words stay in the HTML either way. */}
+              <span>· Web Design <span className="hide-mobile">&amp; Development </span>Studio</span>
             </h1>
             <span className="hero-clock"><LocalClock /></span>
           </div>

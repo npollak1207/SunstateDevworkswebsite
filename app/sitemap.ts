@@ -1,5 +1,6 @@
 ﻿import { MetadataRoute } from 'next'
 import { PROJECTS } from '@/lib/projects'
+import { INDUSTRIES } from '@/lib/industries'
 
 const BASE = 'https://sunstatedevworks.com'
 
@@ -37,11 +38,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.85,
     },
-    {
-      url: `${BASE}/pest-control-website-design`,
-      changeFrequency: 'monthly',
+    // Industry and specialty pages (pest control, landscaping, redesigns…)
+    ...INDUSTRIES.map((i) => ({
+      url: `${BASE}${i.href}`,
+      changeFrequency: 'monthly' as const,
       priority: 0.85,
-    },
+    })),
     {
       url: `${BASE}/works`,
       changeFrequency: 'monthly',
