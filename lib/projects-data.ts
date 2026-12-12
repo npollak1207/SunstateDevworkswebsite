@@ -794,9 +794,10 @@ export const PROJECTS: Project[] = [
   },
 
   // ─────────────────────────────────────────────────────────── Ignacious Pennyworth
-  // Figures: 405 tests from `node --test tests/` (all passing, December 10, 2026); about 61K lines of
-  // JS/HTML/CSS excluding vendored libraries; 2m 37s and $1.08 from the recorded Honey Countdown build
-  // on the repo's showcase page. Room renders come from its 3D lab page, which loads no personal data.
+  // Figures: 523 tests from `node --test tests/` (all passing, December 11, 2026, at 435d12a); about 80K lines
+  // of JS/HTML/CSS excluding vendored libraries; 2m 37s and $1.08 from the recorded Honey Countdown build on the
+  // repo's showcase page. His own commit is 5e6ee41. App screens come from a throwaway copy running the repo's
+  // fictional "Sam" data (evals/fixture.mjs), never from the live app.
   {
     slug: 'ignacious-pennyworth',
     title: 'Ignacious Pennyworth III',
@@ -807,48 +808,52 @@ export const PROJECTS: Project[] = [
     tags: ['AI', 'Web App'],
     tech: ['Node.js', 'Gemini Live API', 'three.js', 'Puppeteer + headless Chrome', 'QuickJS sandbox', 'PWA + Web Push'],
     links: [{ kind: 'repo', href: 'https://github.com/npollak1207/ignacious-pennyworth' }],
-    status: 'Private companion · open source',
-    summary: 'A teddy-bear AI companion who talks out loud in real time, remembers what matters, and programs his own new apps: asked for one, he plans it, paints its pictures, writes the code, tests it in headless Chrome, studies the screenshots and fixes what he sees.',
-    highlight: 'Every app he writes runs sandboxed, is tested at phone size in a real browser and checked against the data already saved, and goes live only when his owner taps Keep it.',
-    metrics: [{ value: '2m 37s', label: 'Wish to tested app' }, { value: '405', label: 'Automated tests' }, { value: '61K', label: 'Lines of code' }],
-    render: { kind: 'app', screens: [img('ignacious-pennyworth', 'build'), img('ignacious-pennyworth', 'day'), img('ignacious-pennyworth', 'night')], w: 600, h: 1333 },
-    seo: { title: 'Ignacious Pennyworth: An AI Companion That Builds Its Own Apps', description: 'A Node and Gemini Live teddy-bear companion that talks in real time, remembers, and writes, tests and ships his own apps, built by Sunstate DevWorks.' },
+    status: 'Private companion · code on GitHub',
+    summary: 'A teddy-bear AI companion who talks out loud in real time, remembers what matters, builds small apps on request, and now works on his own code: he checks himself over, proposes improvements, and builds and tests them in a sandboxed copy.',
+    highlight: 'He improves his own code under guard: each change is made in a sandboxed copy, is checked against the full test suite, and needs a yes from his owner, either to the idea or to the finished work.',
+    metrics: [{ value: '2m 37s', label: 'Wish to tested app' }, { value: '523', label: 'Automated tests' }, { value: '80K', label: 'Lines of code' }],
+    render: { kind: 'app', screens: [img('ignacious-pennyworth', 'self-work'), img('ignacious-pennyworth', 'home'), img('ignacious-pennyworth', 'briefing')], w: 600, h: 1333 },
+    seo: { title: 'Ignacious Pennyworth: An AI Companion That Improves Itself', description: 'A Node and Gemini Live teddy-bear companion that talks in real time, builds apps on request and improves his own code, built by Sunstate DevWorks.' },
     study: {
-      headline: ['A teddy bear who', 'writes his own apps.'],
-      sub: 'A personal project, made as a gift: an AI companion in a 3D room who talks, remembers, and builds new apps when he is asked. He runs on a Mac at home and lives on one phone.',
-      challengeHeading: ['An assistant that builds', 'what it can’t do yet.'],
+      headline: ['A teddy bear who', 'rewrites his own code.'],
+      sub: 'A personal project, made as a gift: an AI companion in a 3D room who talks, remembers, builds apps when he is asked, and works on himself. He runs on a Mac at home and lives on a phone and a computer.',
+      challengeHeading: ['An assistant that learns', 'what it can’t do yet.'],
       challenge: [
-        'Most AI assistants can only talk. The idea here was a companion who, asked for something he can’t do yet, such as “make me a game where I catch honey drops”, builds it as a small app and hands it over to try.',
-        'That only works if the code can be trusted. It has to run sandboxed, be tested before anyone sees it, never lose what was saved, and never go live without a yes. And it all runs at home on one Mac, with the API key never leaving the server.',
+        'Most AI assistants stop at what they shipped with. The idea here was a companion who, asked for something he can’t do yet, such as “make me a game where I catch honey drops”, builds it. Then it went a step further: he finds his own weak spots and fixes those too.',
+        'That only works if the code can be trusted. It has to be written in a sandbox, tested before anyone sees it, easy to take back out, and never go in without a yes. The files that keep him safe have to stay out of his reach.',
       ],
-      roleHeading: ['Voice, memory', 'and a workshop.'],
+      roleHeading: ['Voice, memory', 'and two workshops.'],
       role: [
         'Built the server in plain Node with no build step, relaying Gemini Live speech-to-speech so the key never reaches the phone, with barge-in and gapless playback.',
-        'Built the self-programming loop: a spec from the request, screen and logic written in parallel, then tests in headless Chrome at phone size, a read of the screenshots and minimal patches until it passes.',
-        'Ran each app’s screen in a locked iframe with no network and its logic in a QuickJS sandbox, under a per-build and a daily budget cap.',
+        'Built the app workshop: a spec from the request, screen and logic written in parallel, then tests in headless Chrome at phone size, a read of the screenshots and minimal patches until it passes.',
+        'Built the loop for working on himself: a copy of his code in a macOS sandbox, the full test suite, a fresh start-up, a separate review pass, and a guard that takes a change out if he doesn’t come back well.',
+        'Ran each app’s screen in a locked iframe with no network and its logic in a QuickJS sandbox, and checked new versions against a copy of the saved data.',
         'Built semantic memory with embeddings, a diary he writes after each chat, and a life map his owner can correct.',
-        'Modeled the bear and his room in three.js: shell fur, lip sync, moods, the real weather in the window, and outfits he designs himself.',
-        'Shipped it as an installable PWA with push notifications, passkey unlock and private access through Tailscale.',
+        'Modeled the bear and his room in three.js: shell fur, lip sync, moods, a walk, the real weather in the window, and outfits he designs himself.',
+        'Shipped it as an installable PWA with push notifications, passkey unlock, private access through Tailscale and encrypted off-site backups.',
       ],
-      builtHeading: ['From a wish', 'to a working app.'],
+      builtHeading: ['He talks, he helps,', 'he improves.'],
       built: [
-        { t: 'Real-time voice', d: 'Speech-to-speech over Gemini Live, warmed up ahead of time so a tap is answered at once, plus a wake word that runs on the phone.' },
-        { t: 'Self-programming', d: 'Plan, paint, write, test, look, fix. One recorded build went from request to a tested app in 2 minutes 37 seconds, for an estimated $1.08.' },
-        { t: 'Saved data comes first', d: 'A new version is opened with a copy of the saved data and must still show every item before it can go live. The data itself never goes to a model.' },
-        { t: 'A life between chats', d: 'Good mornings, reminders, calendar heads-ups, self-repair of broken apps, and a bedtime story made from the day.' },
+        { t: 'Works on himself', d: 'He gives himself checkups, scores nine areas from 1 to 5 with evidence, and proposes what to build next. A change can be tried for a day or taken back out.' },
+        { t: 'Builds apps on request', d: 'Plan, paint, write, test, look, fix. One recorded build went from request to a tested app in 2 minutes 37 seconds, for an estimated $1.08.' },
+        { t: 'Helps with the day', d: 'A morning briefing, background tasks, email drafts he never sends, shared writing, spreadsheets, and web errands that stop before paying or signing in.' },
+        { t: 'Real-time voice', d: 'Speech-to-speech over Gemini Live, warmed up ahead of time so a tap is answered at once, plus a wake word that runs on the device.' },
       ],
       gallery: [
-        { src: img('ignacious-pennyworth', 'evening'), title: 'His room', caption: 'Drawn live in three.js. The window follows the time of day and the local weather, and keepsakes arrive with milestones.', device: 'desktop', w: 1600, h: 1000 },
-        { src: img('ignacious-pennyworth', 'workshop'), title: 'At work', caption: 'While an app is being built he puts on his spectacles and takes notes.', device: 'desktop', w: 1600, h: 1000 },
+        { src: img('ignacious-pennyworth', 'desktop-chat'), title: 'On a computer', caption: 'The chat sits beside his room, drawn live in three.js and dressed for the season.', device: 'desktop', w: 1600, h: 1000 },
+        { src: img('ignacious-pennyworth', 'workshop'), title: 'At work', caption: 'While something is being built he puts on his spectacles and takes notes.', device: 'desktop', w: 1600, h: 1000 },
+        { src: img('ignacious-pennyworth', 'chat'), title: 'The chat', caption: 'Spoken and typed conversation in one place. Loved it and Not quite teach him how to talk.', device: 'mobile', w: 600, h: 1333 },
         { src: img('ignacious-pennyworth', 'outfit'), title: 'Seasonal outfits', caption: 'He designs his own clothes from 3D garments, fabrics and trims.', device: 'mobile', w: 600, h: 1333 },
-        { src: img('ignacious-pennyworth', 'countdown'), title: 'Honey Countdown', caption: 'An app he built from one spoken request, shown with sample dates.', device: 'mobile', w: 600, h: 1333 },
+        { src: img('ignacious-pennyworth', 'countdown'), title: 'Honey Countdown', caption: 'An app he built from one request.', device: 'mobile', w: 600, h: 1333 },
         { src: img('ignacious-pennyworth', 'countdown-empty'), title: 'His own artwork', caption: 'He painted the picture for its empty state.', device: 'mobile', w: 600, h: 1333 },
-        { src: img('ignacious-pennyworth', 'countdown-today'), title: 'Tested in Chrome', caption: 'The test bench’s last screenshot: the celebration when a saved day arrives.', device: 'mobile', w: 600, h: 1333 },
       ],
-      galleryNote: 'Room shots are in-engine renders. App screens use sample data.',
-      stackNote: 'Plain Node on a Mac at home, Gemini models for voice, chat, code and pictures, and three.js on the phone.',
-      resultsHeading: ['Running at home,', 'open on GitHub.'],
-      results: ['He runs on a Mac at home and is reached from one phone inside a private network. All 405 offline tests pass, and the code is public on GitHub.'],
+      galleryNote: 'Every name, chat and date shown is sample data. “At work” and “Seasonal outfits” are in-engine renders.',
+      stackNote: 'Plain Node on a Mac at home, Gemini models for voice, chat, code and pictures, and three.js in the browser.',
+      resultsHeading: ['His own name', 'in the commit log.'],
+      results: [
+        'One commit in the public repo is his: he tidied up the screen that shows his work on himself, so it reads and taps better on a phone.',
+        'He runs on a Mac at home and is reached from a phone and a computer inside a private network. All 523 offline tests pass, and the code is public on GitHub.',
+      ],
     },
   },
 
